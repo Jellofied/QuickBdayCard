@@ -27,62 +27,57 @@
     perspective: 1400px;
   }
 
-  /* envelope + its parts */
-  .env-size {
+  /* ============ STRAIGHT ENVELOPE · THREE FIXED DEPTH LAYERS ============
+     z 1  back layer   — straight envelope back + flap that folds up behind
+     z 2  scatter plane — polaroids that emerge from behind the letter
+     z 3  letter       — TILTED, permanently sandwiched between the two layers
+     z 4  front layer  — straight front pocket + closed flap + seal
+     No layer ever changes z-index or translateZ. On click, the back and front
+     layers move DOWN together while the letter slides UP, so it leaves the
+     envelope with its depth intact and comes to rest in the middle of the page. */
+  .env-layer, .letter {
     position: absolute;
     width: min(86vw, 460px);
     aspect-ratio: 4 / 3;
     inset: 0;
     margin: auto;
   }
-  /* envelope shell (back, flap, pocket, seal) — NO transform while closed
-     so its children share the stage stacking with the letter */
-  .envelope-shell {
-    transition: translate 1s cubic-bezier(.6, 0, .8, .4) 1.15s, opacity .6s ease 1.15s;
-  }
-  /* tilt lives on the parts, not the shell — a transform on the shell would
-     trap its children in one stacking context and hide them behind the letter */
-  .env-back, .flap, .pocket { rotate: -2deg; }
+  .env-back-layer  { z-index: 1; transform: translateY(16vh); }
+  .env-front-layer { z-index: 4; transform: translateY(16vh); }
+
   .env-back {
     position: absolute; inset: 0;
     background: linear-gradient(160deg, #f6ecdf 0%, #e7d7c4 100%);
     border-radius: 5px;
     box-shadow: 0 32px 64px rgba(20, 3, 4, .5), 0 10px 22px rgba(20, 3, 4, .35);
-    z-index: 0;
   }
-  .env-inner {
-    position: absolute; inset: 0;
-    background: #d4bea9;
-    filter: brightness(.88);
-    z-index: 0;
-  }
-
-  /* FLAP — real envelope flap hinged at the top edge */
+  /* real flap, hinged on the envelope's top edge, folds back behind the letter */
   .flap {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 56%;
+    background: linear-gradient(180deg, #e3ceb8 0%, #f2e5d4 100%);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center;
+    transform: rotateX(0deg);
+    backface-visibility: visible;
+    transition: transform .8s cubic-bezier(.45, 0, .25, 1) .05s;
+  }
+  /* closed flap, painted on the front layer; fades as the real flap flips back */
+  .flap-cover {
     position: absolute;
     inset: 0 0 auto 0;
     height: 56%;
     background: linear-gradient(180deg, #f8efe3 0%, #eadbc9 100%);
     clip-path: polygon(0 0, 100% 0, 50% 100%);
-    transform-origin: top center;
-    transform: rotateX(0deg);
-    backface-visibility: visible;
-    box-shadow: 0 2px 8px rgba(47, 7, 9, .2);
-    z-index: 4;
-    transition: transform .85s cubic-bezier(.45, 0, .25, 1);
+    filter: drop-shadow(0 2px 5px rgba(47, 7, 9, .18));
+    transition: opacity .3s ease;
   }
-  .flap::after {
-    content: "";
-    position: absolute; inset: 0;
-    background: linear-gradient(115deg, transparent 42%, rgba(74,13,18,.05) 50%, transparent 58%);
-  }
-
-  /* front pocket hiding the letter's bottom while closed */
+  /* front pocket — straight envelope face hiding the letter's bottom while closed */
   .pocket {
     position: absolute; inset: 0;
     background: linear-gradient(170deg, #f6ecdf 22%, #e7d7c4 100%);
     clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%);
-    z-index: 3;
   }
   .pocket::after {
     content: "";
@@ -92,15 +87,11 @@
       linear-gradient(-115deg, rgba(74,13,18,.06) 0%, transparent 30%);
   }
 
-  /* THE LETTER — a postcard stamp, sibling of .envelope so it stays when the envelope slides away */
+  /* THE LETTER — the only tilted piece, always between back and front layers */
   .letter {
-    position: absolute;
-    inset: 0;
-    margin: auto;
     width: min(80vw, 420px);
-    aspect-ratio: 4 / 3;
-    z-index: 2;
-    rotate: -2deg;
+    z-index: 3;
+    transform: translateY(16vh) rotate(-3.5deg);
     color: var(--ink);
     box-shadow: 0 18px 40px rgba(47, 7, 9, .3);
   }
@@ -229,7 +220,7 @@
     translate: -50% -50%;
     width: min(92vw, 860px);
     aspect-ratio: 10 / 9;
-    z-index: 1;
+    z-index: 2;
     pointer-events: none;
   }
   .scatter-item {
@@ -241,14 +232,6 @@
     transition: opacity .7s ease, translate .9s cubic-bezier(.22,1,.3,1), rotate .9s ease, scale .9s ease;
   }
   .fanned .scatter-item { opacity: 1; scale: 1; }
-  .fanned .p1 { translate: -168% -86%; rotate: -9deg; }
-  .fanned .p2 { translate:   70% -92%; rotate:  7deg; }
-  .fanned .p3 { translate: -174%  60%; rotate:  6deg; }
-  .fanned .p4 { translate:   78%  64%; rotate: -8deg; }
-  .fanned .cut1 { translate: -50%  -175%; rotate: -3deg; }
-  .fanned .cut2 { translate:  92%   -38%; rotate:  3deg; }
-  .fanned .cut3 { translate: -128%  -8%;  rotate: -3deg; }
-  .fanned .cut4 { translate:  12%  190%; rotate:  2deg; }
   .p1, .p2, .p3, .p4 { width: clamp(110px, 22%, 180px); }
 
   /* scroll cue after opening */
@@ -266,49 +249,46 @@
     transition: opacity .6s ease .8s, translate .6s ease .8s;
     pointer-events: none;
   }
-  .fanned ~ .scroll-cue, .unlocked .scroll-cue { opacity: 1; translate: -50% 0; }
-  .unlocked .scroll-cue { transition-delay: 2s; }
+  .unlocked .scroll-cue { opacity: 1; translate: -50% 0; transition-delay: 2s; }
+  .fanned .scroll-cue { opacity: 0; transition-delay: 0s; }
 
-  /* ---------- OPENING CHOREOGRAPHY (verified envelope pattern) ----------
-     0.0s  seal + label fade
-     0.1s  flap swings fully open (0.9s ease-out)
-     0.5s  letter rises in ONE smooth motion to -55% (0.8s ease-in-out)
-     1.2s  envelope fades + settles back (0.6s) — letter already clear
-     1.3s  letter content fades in
-     2.0s  scroll cue fades in                                       */
-  .unlocked .sticky-stage::before { animation: none; opacity: 0; }
+  /* ---------- OPENING CHOREOGRAPHY (fixed depth, opposite vertical travel) ----------
+     0.00s  seal + label + closed flap fade
+     0.05s  back flap folds up behind the letter (0.8s)
+     0.35s  letter slides UP 16vh to the middle of the page (1.5s, ease-out)
+     0.35s  back + front envelope layers slide DOWN together (1.9s, ease-in)
+     Depth order never changes: back 1 < letter 3 < front 4 at every frame. */
+  .unlocked .sticky-stage::before { display: none; }
   .unlocked .seal { opacity: 0; scale: .55; pointer-events: none; transition: opacity .3s ease, scale .3s ease; }
-  .unlocked .flap { transform: rotateX(-180deg); z-index: 1; transition: transform .9s cubic-bezier(.45, 0, .25, 1) .1s; }
-  .unlocked .letter {
-    z-index: 6;
-    animation: letter-out .8s cubic-bezier(.45, 0, .3, 1) .5s forwards;
+  .unlocked .flap-cover { opacity: 0; }
+  .unlocked .flap { transform: rotateX(-180deg); }
+  .unlocked .letter { animation: letter-rise 1.5s cubic-bezier(.22, .61, .36, 1) .35s forwards; }
+  .unlocked .env-back-layer,
+  .unlocked .env-front-layer { animation: env-drop 1.9s cubic-bezier(.55, .06, .68, .19) .35s forwards; }
+  @keyframes letter-rise {
+    from { transform: translateY(16vh) rotate(-3.5deg); }
+    to   { transform: translateY(0) rotate(-3.5deg); }
   }
-  .unlocked .envelope-shell {
-    translate: 0 130vh;
-    opacity: 0;
-    transition: translate 1s cubic-bezier(.6, 0, .8, .4) 1.15s, opacity .6s ease 1.15s;
-  }
-  @keyframes letter-out {
-    from { translate: 0 0; }
-    to   { translate: 0 -55%; }
+  @keyframes env-drop {
+    from { transform: translateY(16vh); }
+    to   { transform: translateY(140vh); }
   }
 
-  /* scatter: phone-first offsets, richer on wider screens.
-     Computed so no polaroid overlaps the letter's resting box (it sits at
-     translate -55%, centered): top pair fully above, bottom pair fully below. */
-  .fanned .p1 { translate: -120% -285%; }
-  .fanned .p2 { translate:  120% -285%; }
-  .fanned .p3 { translate: -120%  48%; }
-  .fanned .p4 { translate:  120%  48%; }
+  /* scatter: top pair fully above, bottom pair fully below the centred letter.
+     calc keeps the base -50% -50% centring, then offsets each polaroid by px. */
+  .fanned .p1 { translate: calc(-50% - 105px) calc(-50% - 220px); rotate: -9deg; }
+  .fanned .p2 { translate: calc(-50% + 105px) calc(-50% - 220px); rotate:  7deg; }
+  .fanned .p3 { translate: calc(-50% - 105px) calc(-50% + 220px); rotate:  6deg; }
+  .fanned .p4 { translate: calc(-50% + 105px) calc(-50% + 220px); rotate: -8deg; }
   @media (min-width: 640px) {
-    .fanned .p1 { translate: -140% -330%; }
-    .fanned .p2 { translate:  140% -330%; }
-    .fanned .p3 { translate: -140%  55%; }
-    .fanned .p4 { translate:  140%  55%; }
+    .fanned .p1 { translate: calc(-50% - 155px) calc(-50% - 230px); }
+    .fanned .p2 { translate: calc(-50% + 155px) calc(-50% - 230px); }
+    .fanned .p3 { translate: calc(-50% - 155px) calc(-50% + 230px); }
+    .fanned .p4 { translate: calc(-50% + 155px) calc(-50% + 230px); }
   }
 
   /* ================= US STRIP (reference layout) ================= */
-  .us { position: relative; margin-top: 3.5rem; padding: 4rem 0 4.5rem; }
+  .us { position: relative; margin-top: 0; padding: 0; }
   .us .strap {
     position: absolute;
     left: 50%; top: -5.5rem;
@@ -364,7 +344,7 @@
   .us .wax { position: absolute; left: 50%; top: -1.4rem; translate: -50% 0; width: 72px; height: 72px; }
 
   /* ================= NOTE SECTION ================= */
-  .section { max-width: 720px; margin: 0 auto; padding: clamp(4rem, 10vh, 7rem) 1.2rem 0; }
+  .section { max-width: 720px; margin: 0 auto; padding: 0 1.2rem; }
   h2.title { font-size: clamp(2.6rem, 8vw, 4rem); color: var(--red); margin: .4rem 0 1.4rem; }
   .note-card {
     padding: clamp(1.8rem, 5vw, 3rem);
@@ -388,7 +368,7 @@
     border-radius: 3px;
     padding: clamp(1.4rem, 4.5vw, 2.4rem);
     box-shadow: 0 14px 34px rgba(47, 7, 9, .14);
-    margin-bottom: 2.4rem;
+    margin-bottom: 0;
   }
   .nyt-head { border-bottom: 2px solid #2e1d1a; padding-bottom: .9rem; margin-bottom: 1.6rem; }
   .nyt-title { font-family: var(--editorial); font-size: clamp(1.9rem, 6vw, 2.6rem); color: #2e1d1a; margin: .3rem 0 .25rem; }
@@ -473,25 +453,13 @@
         <figure class="polaroid scatter-item p4"><div class="photo"><img src="assets/photo-her-4.jpg" alt="" loading="lazy"></div><figcaption>[her photo 4]</figcaption></figure>
       </div>
 
-      <!-- envelope: back, flap, pocket, seal — slides down out of frame on open -->
-      <div class="envelope-shell env-size" aria-hidden="true">
+      <!-- BACK LAYER (z 1) — straight envelope back + real flap folding up behind the letter -->
+      <div class="env-layer env-back-layer env-size" aria-hidden="true">
         <div class="env-back"></div>
-        <div class="env-inner"></div>
         <div class="flap"></div>
-        <div class="pocket"></div>
-        <div class="seal" id="seal" role="button" tabindex="0" aria-label="Open the envelope">
-          <svg class="star" viewBox="0 0 100 100">
-            <defs><linearGradient id="starGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#6b2328"/>
-              <stop offset="100%" stop-color="#4a0d12"/>
-            </linearGradient></defs>
-            <path fill="url(#starGrad)" d="M50 8 L61 38 L93 38 L67 57 L77 89 L50 70 L23 89 L33 57 L7 38 L39 38 Z"/>
-          </svg>
-        </div>
-        <div class="seal-label">Click to open</div>
       </div>
 
-      <!-- the letter, tucked inside the envelope until opened -->
+      <!-- LETTER (z 3) — tilted, always sandwiched between the back and front layers -->
       <article class="letter env-size paper-tex stamp" id="letter">
         <div class="pc">
           <div class="pc-left">
@@ -508,6 +476,22 @@
           </div>
         </div>
       </article>
+
+      <!-- FRONT LAYER (z 4) — straight front pocket + closed flap + seal; drops with the back layer -->
+      <div class="env-layer env-front-layer env-size">
+        <div class="pocket" aria-hidden="true"></div>
+        <div class="flap-cover" aria-hidden="true"></div>
+        <div class="seal" id="seal" role="button" tabindex="0" aria-label="Open the envelope">
+          <svg class="star" viewBox="0 0 100 100">
+            <defs><linearGradient id="starGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#6b2328"/>
+              <stop offset="100%" stop-color="#4a0d12"/>
+            </linearGradient></defs>
+            <path fill="url(#starGrad)" d="M50 8 L61 38 L93 38 L67 57 L77 89 L50 70 L23 89 L33 57 L7 38 L39 38 Z"/>
+          </svg>
+        </div>
+        <div class="seal-label">Click to open</div>
+      </div>
 
       <!-- clicking anywhere on the cover opens it -->
       <div class="scroll-cue">scroll to see what's inside ↓</div>
@@ -616,6 +600,7 @@
 const story = document.getElementById('coverStory');
 const stage = document.getElementById('stage');
 const seal = document.getElementById('seal');
+const letter = document.getElementById('letter');
 let opened = false;
 
 function openEnvelope() {
@@ -634,7 +619,49 @@ function onScroll() {
   if (!opened) return;
   const progress = window.scrollY / Math.max(window.innerHeight, 1);
   stage.classList.toggle('fanned', progress > 0.45);
+  if (stage.classList.contains('fanned')) layoutScatter();
 }
+
+/* ---- polaroid scatter layout ----
+   The four polaroids must never clip at the viewport edges, never sit under
+   the resting letter, and never overlap each other. They may scale down to
+   fit. Two sit side by side in the band above the letter, two in the band
+   below. Geometry is computed analytically so it is correct even while the
+   letter's rise animation is still playing:
+   rotated bounding box of a polaroid ≈ 1.20w × 1.45w (≤9° tilt),
+   rotated bounding box of the letter   ≈ 1.06lw × 1.06lh (3.5° tilt). */
+const scatterItems = Array.from(stage.querySelectorAll('.scatter-item'));
+function layoutScatter() {
+  const vw = document.documentElement.clientWidth, vh = innerHeight;
+  const gap = 14, sideGap = 14, edge = 10;
+
+  /* resting letter box, analytically */
+  const lw = Math.min(.8 * vw, 420), lh = lw * .75, k = .061;
+  const lH = lh + lw * k, lW = lw + lh * k;
+  const lTop = vh / 2 - lH / 2, lBot = vh / 2 + lH / 2;
+
+  const size = Math.max(64, Math.min(
+    170,
+    (vw - 2 * edge - sideGap) / 2.4,   /* two columns fit inside the viewport */
+    (lTop - gap) / 1.45,               /* upper band height */
+    (vh - lBot - gap) / 1.45           /* lower band height */
+  ));
+  const w = size * 1.2, h = size * 1.45;
+  scatterItems.forEach(el => { el.style.width = Math.round(size) + 'px'; });
+
+  const cx = vw / 2, cy = vh / 2;
+  const dx = (w + sideGap) / 2;
+  const yTop = (lTop - gap) / 2;                       /* centre of the upper band */
+  const yBot = lBot + gap + (vh - lBot - gap) / 2;     /* centre of the lower band */
+  const set = (el, x, y) => {
+    el.style.translate = `calc(-50% + ${Math.round(x - cx)}px) calc(-50% + ${Math.round(y - cy)}px)`;
+  };
+  set(scatterItems[0], cx - dx, yTop);
+  set(scatterItems[1], cx + dx, yTop);
+  set(scatterItems[2], cx - dx, yBot);
+  set(scatterItems[3], cx + dx, yBot);
+}
+addEventListener('resize', layoutScatter);
 addEventListener('scroll', onScroll, { passive: true });
 addEventListener('resize', onScroll);
 
