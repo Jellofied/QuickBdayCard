@@ -174,11 +174,13 @@ h1, h2, h3, .editorial { font-family: var(--editorial); font-weight: 400; }
 .footer {
   text-align: center;
   padding: 5rem 1rem 3.5rem;
-  border-top: 1px solid rgba(107, 26, 30, .18);
+  background: var(--red);
+  border-top: 1px dashed rgba(248, 243, 234, .55);
 }
-.footer h2 { font-size: clamp(2.2rem, 8vw, 3.4rem); color: var(--red); }
-.footer .sub { margin-top: .8rem; font-size: .66rem; letter-spacing: .28em; text-transform: uppercase; color: var(--red-soft); }
-.footer .heart { display: inline-block; color: var(--red); animation: beat 1.6s ease-in-out infinite; }
+.footer h2 { font-size: clamp(2.4rem, 9vw, 3.6rem); color: var(--paper); }
+.footer .label { color: #f1e4d4; }
+.footer .sub { margin-top: .8rem; font-size: .66rem; letter-spacing: .28em; text-transform: uppercase; color: #f1e4d4; }
+.footer .heart { display: inline-block; color: #f1e4d4; animation: beat 1.6s ease-in-out infinite; }
 @keyframes beat {
   0%, 100% { scale: 1; }
   12% { scale: 1.25; }

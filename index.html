@@ -40,6 +40,9 @@
   .envelope-shell {
     transition: translate 1.35s cubic-bezier(.6, 0, .8, .4) 1.75s;
   }
+  /* tilt lives on the parts, not the shell — a transform on the shell would
+     trap its children in one stacking context and hide them behind the letter */
+  .env-back, .flap, .pocket { rotate: -2deg; }
   .env-back {
     position: absolute; inset: 0;
     background: linear-gradient(160deg, #f6ecdf 0%, #e7d7c4 100%);
@@ -92,11 +95,12 @@
   /* THE LETTER — a postcard stamp, sibling of .envelope so it stays when the envelope slides away */
   .letter {
     position: absolute;
-    left: 6%; right: 6%; top: 9%; bottom: 5%;
+    inset: 0;
+    margin: auto;
+    width: min(80vw, 420px);
+    aspect-ratio: 4 / 3;
     z-index: 2;
-    translate: 0 0;
-    rotate: 0deg;
-    scale: 1;
+    rotate: -2deg;
     color: var(--ink);
     box-shadow: 0 18px 40px rgba(47, 7, 9, .3);
   }
@@ -192,17 +196,19 @@
     transition: opacity .35s ease, scale .35s ease;
   }
   .seal svg.star { width: 100%; height: 100%; filter: drop-shadow(0 3px 5px rgba(47,7,9,.35)); }
-  .seal-ring {
+  .seal-label {
     position: absolute;
-    inset: -46px;
-    pointer-events: none;
-  }
-  .seal-ring text {
+    left: 50%;
+    top: calc(56% + 46px);
+    translate: -50% 0;
     font-family: var(--body);
-    font-size: 12px;
-    letter-spacing: .24em;
-    fill: var(--red);
+    font-size: 11px;
+    letter-spacing: .14em;
+    color: var(--red);
+    z-index: 5;
+    transition: opacity .3s ease .15s;
   }
+  .unlocked .seal-label { opacity: 0; }
 
   /* gentle idle glow before opening */
   .sticky-stage::before {
@@ -339,7 +345,7 @@
     box-shadow: inset 0 1px 3px rgba(0,0,0,.5);
   }
   .us .strip { position: relative; display: grid; justify-items: center; }
-  .us .strip .polaroid { width: min(68vw, 260px); }
+  .us .strip .polaroid { width: min(48vw, 185px); }
   .us .strip .polaroid:nth-child(1) { rotate: -1.6deg; z-index: 3; }
   .us .strip .polaroid:nth-child(2) { rotate: 1.4deg; z-index: 2; translate: 8px 0; margin-top: -22px; }
   .us .strip .polaroid:nth-child(3) { rotate: -2.4deg; z-index: 1; translate: -6px 0; margin-top: -22px; }
@@ -356,7 +362,7 @@
     margin-bottom: .35rem;
   }
   .us .us-copy .brand { font-family: var(--body); font-weight: 700; letter-spacing: .3em; color: var(--red); }
-  .us .wax { position: absolute; right: 5%; bottom: .5rem; width: 72px; height: 72px; }
+  .us .wax { position: absolute; left: 50%; top: -1.4rem; translate: -50% 0; width: 72px; height: 72px; }
 
   /* ================= NOTE SECTION ================= */
   .section { max-width: 720px; margin: 0 auto; padding: clamp(4rem, 10vh, 7rem) 1.2rem 0; }
@@ -393,7 +399,7 @@
 
   /* crossword */
   .cw-wrap { display: flex; gap: 2rem; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
-  .cw { display: grid; grid-template-columns: repeat(7, clamp(31px, 8.4vw, 46px)); gap: 3px; }
+  .cw { display: grid; grid-template-columns: repeat(6, clamp(36px, 9.5vw, 50px)); gap: 3px; }
   .cell { position: relative; }
   .cell input {
     width: 100%; aspect-ratio: 1; border: 1.5px solid rgba(58,39,36,.4); border-radius: 2px;
@@ -466,10 +472,6 @@
         <figure class="polaroid scatter-item p2"><div class="photo"><img src="assets/photo-her-2.jpg" alt="" loading="lazy"></div><figcaption>[her photo 2]</figcaption></figure>
         <figure class="polaroid scatter-item p3"><div class="photo"><img src="assets/photo-her-3.jpg" alt="" loading="lazy"></div><figcaption>[her photo 3]</figcaption></figure>
         <figure class="polaroid scatter-item p4"><div class="photo"><img src="assets/photo-her-4.jpg" alt="" loading="lazy"></div><figcaption>[her photo 4]</figcaption></figure>
-        <span class="cutout scatter-item cut1">[thing she loves]</span>
-        <span class="cutout scatter-item cut2">[her superpower]</span>
-        <span class="cutout scatter-item cut3">[a tiny quirk]</span>
-        <span class="cutout scatter-item cut4">[our inside joke]</span>
       </div>
 
       <!-- envelope: back, flap, pocket, seal — slides down out of frame on open -->
@@ -486,11 +488,8 @@
             </linearGradient></defs>
             <path fill="url(#starGrad)" d="M50 8 L61 38 L93 38 L67 57 L77 89 L50 70 L23 89 L33 57 L7 38 L39 38 Z"/>
           </svg>
-          <svg class="seal-ring" viewBox="0 0 200 200">
-            <defs><path id="ringPath" d="M100,100 m-72,0 a72,72 0 1,1 144,0 a72,72 0 1,1 -144,0"/></defs>
-            <text text-anchor="middle"><textPath href="#ringPath" startOffset="25%">CLICK&#160;&#160;&#160;TO&#160;OPEN</textPath></text>
-          </svg>
         </div>
+        <div class="seal-label">Click to open</div>
       </div>
 
       <!-- the letter, tucked inside the envelope until opened -->
@@ -519,15 +518,28 @@
   <!-- ============ PERSONAL NOTE ============ -->
   <section class="section">
     <div class="label reveal">chapter two</div>
-    <h2 class="title reveal">Just us two</h2>
-    <article class="note-card paper-tex reveal">
-      <p>[Write the personal note here — something only the two of you would understand. A memory you both keep coming back to works every time.]</p>
-      <p>[Second short paragraph. End with something forward-looking — the year ahead, a trip, a promise.]</p>
-      <p class="ps">P.S. I hid a few games for you below.</p>
-    </article>
-    <!-- us strip: ribbon, stacked polaroids, wax seal -->
+
+    <!-- us strip: ribbon with wax seal, hanging polaroids -->
     <div class="us reveal">
       <div class="strap" aria-hidden="true"></div>
+      <div class="wax" aria-hidden="true">
+        <svg viewBox="0 0 100 100">
+          <defs>
+            <filter id="waxRough"><feTurbulence type="fractalNoise" baseFrequency=".11" numOctaves="3" seed="4" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="7"/></filter>
+            <radialGradient id="waxG" cx="35%" cy="30%">
+              <stop offset="0%" stop-color="#8a2b30"/>
+              <stop offset="55%" stop-color="#5e1418"/>
+              <stop offset="100%" stop-color="#3f0c10"/>
+            </radialGradient>
+          </defs>
+          <g filter="url(#waxRough)">
+            <circle cx="50" cy="50" r="33" fill="url(#waxG)"/>
+            <circle cx="50" cy="50" r="33" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="2"/>
+          </g>
+          <path d="M50 30 L54 42 L66 42 L56 50 L60 63 L50 55 L40 63 L44 50 L34 42 L46 42 Z" fill="rgba(0,0,0,.3)"/>
+          <path d="M50 29 L54 41 L66 41 L56 49 L60 62 L50 54 L40 62 L44 49 L34 41 L46 41 Z" fill="rgba(255,220,210,.22)" transform="translate(-1.2,-1.2)"/>
+        </svg>
+      </div>
       <div class="strip">
         <figure class="polaroid"><div class="photo"><img src="assets/photo-us-1.jpg" alt="[us, photo 1]" loading="lazy"></div><figcaption>[caption 1]</figcaption></figure>
         <figure class="polaroid"><div class="photo"><img src="assets/photo-us-2.jpg" alt="[us, photo 2]" loading="lazy"></div><figcaption>[caption 2]</figcaption></figure>
@@ -537,23 +549,13 @@
         <span class="big">Some little moments of us .</span>
         <span class="type">aditi <span style="color:var(--red)">♥</span> joel</span>
       </div>
-      <svg class="wax" viewBox="0 0 100 100" aria-hidden="true">
-        <defs>
-          <filter id="waxRough"><feTurbulence type="fractalNoise" baseFrequency=".11" numOctaves="3" seed="4" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="7"/></filter>
-          <radialGradient id="waxG" cx="35%" cy="30%">
-            <stop offset="0%" stop-color="#8a2b30"/>
-            <stop offset="55%" stop-color="#5e1418"/>
-            <stop offset="100%" stop-color="#3f0c10"/>
-          </radialGradient>
-        </defs>
-        <g filter="url(#waxRough)">
-          <circle cx="50" cy="50" r="33" fill="url(#waxG)"/>
-          <circle cx="50" cy="50" r="33" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="2"/>
-        </g>
-        <path d="M50 30 L54 42 L66 42 L56 50 L60 63 L50 55 L40 63 L44 50 L34 42 L46 42 Z" fill="rgba(0,0,0,.3)"/>
-        <path d="M50 29 L54 41 L66 41 L56 49 L60 62 L50 54 L40 62 L44 49 L34 41 L46 41 Z" fill="rgba(255,220,210,.22)" transform="translate(-1.2,-1.2)"/>
-      </svg>
     </div>
+
+    <article class="note-card paper-tex reveal">
+      <p>[Write the personal note here — something only the two of you would understand. A memory you both keep coming back to works every time.]</p>
+      <p>[Second short paragraph. End with something forward-looking — the year ahead, a trip, a promise.]</p>
+      <p class="ps">P.S. I hid a few games for you below.</p>
+    </article>
   </section>
 
   <!-- ============ GAMES — NYT-style, stacked ============ -->
@@ -574,15 +576,15 @@
         <div class="clues">
           <h3>Across</h3>
           <ul>
-            <li><b>6.</b> [Our first non-food date]</li>
+            <li><b>1.</b> [California burrito — our favourite place to eat]</li>
+            <li><b>4.</b> [The guy who built this whole thing]</li>
+            <li><b>5.</b> [First touch — you know exactly where]</li>
+            <li><b>6.</b> [The birthday girl herself]</li>
           </ul>
           <h3>Down</h3>
           <ul>
-            <li><b>1.</b> [The guy who built this whole thing]</li>
             <li><b>2.</b> [The recurring star of our dates]</li>
-            <li><b>3.</b> [The birthday girl herself]</li>
-            <li><b>4.</b> [The arcade we visited recently]</li>
-            <li><b>5.</b> [First touch — you know exactly where]</li>
+            <li><b>3.</b> [The arcade we visited recently]</li>
           </ul>
           <div class="pager"><button class="btn" id="cwCheck">Check</button></div>
         </div>
@@ -650,14 +652,14 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
    CALIB across r0 — BURGER down c5 — LOCO down c1
    JOEL across r2 — KNEE across r4 — ADITI across r5 */
 const CW_WORDS = [
-  { word: 'JOEL',    dir: 'D', r: 0, c: 3 },
-  { word: 'BURGER',  dir: 'D', r: 0, c: 6 },
-  { word: 'ADITI',   dir: 'D', r: 1, c: 4 },
-  { word: 'LOCO',    dir: 'D', r: 2, c: 1 },
-  { word: 'KNEE',    dir: 'D', r: 2, c: 5 },
-  { word: 'BOWLING', dir: 'A', r: 3, c: 0 },
+  { word: 'CALIB',  dir: 'A', r: 0, c: 1 },
+  { word: 'BURGER', dir: 'D', r: 0, c: 5 },
+  { word: 'LOCO',   dir: 'D', r: 1, c: 1 },
+  { word: 'JOEL',   dir: 'A', r: 2, c: 0 },
+  { word: 'KNEE',   dir: 'A', r: 4, c: 2 },
+  { word: 'ADITI',  dir: 'A', r: 5, c: 0 },
 ];
-const ROWS = 6, COLS = 7;
+const ROWS = 6, COLS = 6;
 const cwGrid = document.getElementById('cwGrid');
 const cwCells = {};
 for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
@@ -672,12 +674,12 @@ CW_WORDS.forEach(w => [...w.word].forEach((ch, i) => {
 const starts = CW_WORDS.map(w => ({
   key: w.r + ',' + w.c,
   dir: w.dir,
-  label: { 'JOEL': '[The guy who built this whole thing]',
+  label: { 'CALIB': '[California burrito · our favourite place to eat]',
            'BURGER': '[The recurring star of our dates]',
-           'ADITI': '[The birthday girl herself]',
            'LOCO': '[The arcade we visited recently]',
+           'JOEL': '[The guy who built this whole thing]',
            'KNEE': '[First touch · you know exactly where]',
-           'BOWLING': '[Our first non-food date]' }[w.word],
+           'ADITI': '[The birthday girl herself]' }[w.word],
   word: w.word,
 })).sort((a, b) => {
   const [ar, ac] = a.key.split(',').map(Number), [br, bc] = b.key.split(',').map(Number);
