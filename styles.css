@@ -1,7 +1,9 @@
 /* ---------- One continuous birthday site · oxblood + cream ---------- */
 @import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap");
 
-/* Drop licensed PP Editorial New / Old .woff2 files into fonts/ to activate them */
+/* To use licensed PP Editorial New / Old: drop the .woff2 files into fonts/
+   and uncomment these two @font-face rules (see README). */
+/*
 @font-face {
   font-family: "PP Editorial New";
   src: url("fonts/PPEditorialNew-Regular.woff2") format("woff2");
@@ -12,6 +14,7 @@
   src: url("fonts/PPEditorialOld-Regular.woff2") format("woff2");
   font-weight: 400; font-style: normal; font-display: swap;
 }
+*/
 
 :root {
   --oxblood: #4a0d12;

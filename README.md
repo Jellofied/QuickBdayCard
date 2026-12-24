@@ -28,9 +28,9 @@ Wordle `ANSWER`. Polaroids use emoji placeholders — replace each
 
 Title fonts are **PP Editorial New / Old** (commercial Pangram Pangram fonts).
 Drop the licensed `.woff2` files into `fonts/` as
-`PPEditorialNew-Regular.woff2` and `PPEditorialOld-Regular.woff2` — the
-`@font-face` rules in `styles.css` already point there. Until then, the site
-falls back to `Instrument Serif`. Body copy is Helvetica Neue / Helvetica.
+`PPEditorialNew-Regular.woff2` and `PPEditorialOld-Regular.woff2`, then
+uncomment the two `@font-face` rules at the top of `styles.css`. Until then,
+the site falls back to `Instrument Serif`. Body copy is Helvetica Neue / Helvetica.
 
 ## Deploy
 
