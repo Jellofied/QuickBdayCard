@@ -1,4 +1,4 @@
-/* ---------- One continuous birthday site · oxblood + cream ---------- */
+/* ---------- One continuous birthday site · deep red + cream, phone-first ---------- */
 @import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap");
 
 /* To use licensed PP Editorial New / Old: drop the .woff2 files into fonts/
@@ -17,17 +17,18 @@
 */
 
 :root {
-  --oxblood: #4a0d12;
-  --oxblood-deep: #2f0709;
-  --oxblood-soft: #6b2328;
+  --red: #6b1a1e;          /* between maroon and oxblood */
+  --red-deep: #47100f;
+  --red-soft: #94413c;
   --cream: #f1eae0;
   --paper: #f8f3ea;
-  --paper-edge: #e3d9c8;
   --ink: #3a2724;
   --tape: rgba(196, 178, 152, .8);
   --editorial: "PP Editorial New", "PP Editorial Old", "Instrument Serif", Georgia, serif;
   --editorial-old: "PP Editorial Old", "PP Editorial New", "Instrument Serif", Georgia, serif;
   --body: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --tex-paper: url("assets/ov-natural-paper.png");
+  --tex-felt: url("assets/ov-felt.png");
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -36,9 +37,7 @@ html { scroll-behavior: smooth; }
 body {
   font-family: var(--body);
   color: var(--ink);
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.32 0 0 0 0 0.25 0 0 0 0 0.2 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23p)'/%3E%3C/svg%3E"),
-    var(--cream);
+  background: var(--cream);
   overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
 }
@@ -46,107 +45,150 @@ body {
 h1, h2, h3, .editorial { font-family: var(--editorial); font-weight: 400; }
 .label {
   font-family: var(--body);
-  font-size: .68rem;
+  font-size: .64rem;
   letter-spacing: .3em;
   text-transform: uppercase;
-  color: var(--oxblood-soft);
+  color: var(--red-soft);
 }
+.type { font-family: var(--body); font-size: .62rem; letter-spacing: .22em; text-transform: uppercase; color: var(--red-soft); }
 
 .btn {
   display: inline-block;
-  padding: .75rem 2rem;
+  padding: .8rem 2rem;
   border: none;
   border-radius: 4px;
   color: var(--paper);
-  background: var(--oxblood);
+  background: var(--red);
   font-family: var(--body);
-  font-size: .72rem;
+  font-size: .7rem;
   letter-spacing: .24em;
   text-transform: uppercase;
   cursor: pointer;
   text-decoration: none;
+  min-height: 44px;
   transition: background .25s ease, translate .25s ease;
 }
-.btn:hover, .btn:focus-visible { background: var(--oxblood-deep); translate: 0 -2px; }
+.btn:hover, .btn:focus-visible { background: var(--red-deep); translate: 0 -2px; }
 
 .paper-tex {
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.27 0 0 0 0 0.22 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),
-    var(--paper);
+  background: var(--tex-paper) center / 340px, var(--paper);
 }
 
-/* polaroid with paperclip */
+/* ---------- realistic polaroid ---------- */
 .polaroid {
   position: relative;
-  background: #f4eee4;
-  padding: 10px 10px 34px;
-  box-shadow: 0 12px 28px rgba(47, 7, 9, .22);
+  background: var(--tex-paper) center / 300px, #f4eee4;
+  padding: 10px 10px 12px;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.6) inset,
+    0 14px 30px rgba(40, 8, 10, .28),
+    0 4px 10px rgba(40, 8, 10, .18);
   border-radius: 2px;
 }
-.polaroid::before {
+.polaroid::before {          /* paperclip */
   content: "";
   position: absolute;
-  top: -14px; right: 18px;
-  width: 14px; height: 34px;
-  border: 2.5px solid #968b80;
+  top: -14px; right: 16px;
+  width: 13px; height: 32px;
+  border: 2.5px solid #8f857a;
   border-radius: 7px 7px 3px 3px;
   border-bottom: none;
-  box-shadow: inset 0 0 0 1.5px #f4eee4, inset 0 0 0 4px #968b80;
+  box-shadow: inset 0 0 0 1.5px #f4eee4, inset 0 0 0 4px #8f857a;
   rotate: 6deg;
   z-index: 2;
 }
 .polaroid .photo {
   width: 100%; aspect-ratio: 1;
-  display: grid; place-items: center;
-  font-size: 2.3rem;
-  background: linear-gradient(150deg, #e5d7c7, #d4bfae);
+  overflow: hidden;
+  background: #ddd0c2;
+  box-shadow: 0 0 0 1px rgba(58, 39, 36, .12);
+}
+.polaroid .photo img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  filter: saturate(.92) contrast(.96) sepia(.06);
 }
 .polaroid figcaption {
-  margin-top: 10px;
-  text-align: center;
+  margin-top: 9px;
   font-family: var(--body);
-  font-size: .72rem;
-  letter-spacing: .12em;
+  font-size: .58rem;
+  letter-spacing: .18em;
   text-transform: uppercase;
-  color: var(--oxblood-soft);
+  color: var(--red-soft);
+  text-align: right;
 }
 
-/* taped cutout scrap */
+/* ---------- taped cutout scrap ---------- */
 .cutout {
   position: relative;
   display: inline-block;
-  padding: .6rem 1.2rem;
-  background: var(--paper);
-  color: var(--oxblood);
-  border: 1px solid rgba(74, 13, 18, .2);
-  border-radius: 2px 10px 3px 12px / 3px 12px 2px 10px;
-  box-shadow: 0 8px 18px rgba(47, 7, 9, .18);
+  padding: .55rem 1.1rem;
+  background: var(--tex-paper) center / 260px, var(--paper);
+  color: var(--red);
+  border: 1px solid rgba(107, 26, 30, .22);
+  border-radius: 2px 9px 3px 11px / 3px 11px 2px 9px;
+  box-shadow: 0 7px 16px rgba(40, 8, 10, .2);
   font-family: var(--body);
-  font-size: .78rem;
-  letter-spacing: .08em;
+  font-size: .68rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 .cutout::before, .cutout::after {
   content: ""; position: absolute;
-  width: 42px; height: 15px;
-  background: var(--tape); opacity: .85; top: -8px;
+  width: 40px; height: 15px;
+  background: linear-gradient(rgba(210,192,164,.85), rgba(196,176,148,.7));
+  box-shadow: 0 1px 3px rgba(40,8,10,.18);
+  top: -8px;
 }
-.cutout::before { left: 14%; rotate: -6deg; }
-.cutout::after { right: 14%; rotate: 5deg; }
+.cutout::before { left: 12%; rotate: -5deg; }
+.cutout::after { right: 12%; rotate: 4deg; }
 
+/* ---------- music controls (top left) ---------- */
+.music {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  z-index: 50;
+  display: flex;
+  gap: 8px;
+}
+.music button {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(248, 243, 234, .45);
+  background: rgba(71, 16, 15, .35);
+  color: var(--paper);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: background .25s ease, scale .2s ease;
+}
+.music button:active { scale: .92; }
+.music button.on { background: rgba(248, 243, 234, .92); color: var(--red-deep); border-color: transparent; }
+.music button[disabled] { opacity: .4; cursor: default; }
+.music svg { width: 18px; height: 18px; }
+
+/* ---------- footer ---------- */
 .footer {
   text-align: center;
   padding: 5rem 1rem 3.5rem;
-  border-top: 1px solid rgba(74, 13, 18, .15);
+  border-top: 1px solid rgba(107, 26, 30, .18);
 }
-.footer h2 { font-size: clamp(2.2rem, 7vw, 3.4rem); color: var(--oxblood); }
-.footer .sub { margin-top: .8rem; font-size: .7rem; letter-spacing: .28em; text-transform: uppercase; color: var(--oxblood-soft); }
-.footer .heart { display: inline-block; color: var(--oxblood); animation: beat 1.6s ease-in-out infinite; }
+.footer h2 { font-size: clamp(2.2rem, 8vw, 3.4rem); color: var(--red); }
+.footer .sub { margin-top: .8rem; font-size: .66rem; letter-spacing: .28em; text-transform: uppercase; color: var(--red-soft); }
+.footer .heart { display: inline-block; color: var(--red); animation: beat 1.6s ease-in-out infinite; }
 @keyframes beat {
   0%, 100% { scale: 1; }
   12% { scale: 1.25; }
   24% { scale: 1; }
   36% { scale: 1.18; }
+}
+
+/* ---------- desktop enhancements (phone is the base) ---------- */
+@media (min-width: 640px) {
+  .music button { width: 48px; height: 48px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
