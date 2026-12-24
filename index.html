@@ -413,14 +413,14 @@
   .wd-tile.correct { background: var(--red); border-color: var(--red); color: var(--paper); }
   .wd-tile.present { background: #8c6449; border-color: #8c6449; color: var(--paper); }
   .wd-tile.absent { background: rgba(58,39,36,.16); border-color: rgba(58,39,36,.16); color: rgba(58,39,36,.45); }
-  .wd-keyboard { display: grid; gap: 5px; justify-content: center; margin-top: 1.2rem; }
+  .wd-keyboard { display: grid; gap: 5px; justify-content: center; margin-top: 1.2rem; max-width: 100%; }
   .wd-krow { display: flex; gap: 5px; justify-content: center; }
   .wd-key {
-    min-width: clamp(28px, 7.5vw, 38px); height: clamp(42px, 11vw, 52px); padding: 0 4px;
+    min-width: clamp(20px, 6vw, 38px); height: clamp(40px, 11vw, 52px); padding: 0 2px;
     border: none; border-radius: 4px; background: rgba(107,26,30,.1); color: var(--ink);
-    font-family: var(--body); font-weight: 600; font-size: .9rem; cursor: pointer;
+    font-family: var(--body); font-weight: 600; font-size: .82rem; cursor: pointer;
   }
-  .wd-key.wide { min-width: clamp(50px, 14vw, 70px); font-size: .72rem; letter-spacing: .1em; }
+  .wd-key.wide { min-width: clamp(38px, 9.4vw, 64px); font-size: .66rem; letter-spacing: .06em; }
   .wd-key.correct { background: var(--red); color: var(--paper); }
   .wd-key.present { background: #8c6449; color: var(--paper); }
   .wd-key.absent { background: rgba(58,39,36,.2); color: rgba(58,39,36,.35); }
