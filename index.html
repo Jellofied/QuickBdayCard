@@ -398,7 +398,7 @@
 
   /* crossword */
   .cw-wrap { display: flex; gap: 2rem; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
-  .cw { display: grid; grid-template-columns: repeat(6, clamp(36px, 9.5vw, 50px)); gap: 3px; }
+  .cw { display: grid; grid-template-columns: repeat(8, clamp(26px, 7vw, 42px)); gap: 3px; }
   .cell { position: relative; }
   .cell input {
     width: 100%; aspect-ratio: 1; border: 1.5px solid rgba(58,39,36,.4); border-radius: 2px;
@@ -575,15 +575,16 @@
         <div class="clues">
           <h3>Across</h3>
           <ul>
-            <li><b>1.</b> [California burrito — our favourite place to eat]</li>
-            <li><b>4.</b> [The guy who built this whole thing]</li>
-            <li><b>5.</b> [First touch — you know exactly where]</li>
-            <li><b>6.</b> [The birthday girl herself]</li>
+            <li><b>1.</b> [Her favourite dessert · you know the one]</li>
+            <li><b>5.</b> [California burrito — our favourite place to eat]</li>
+            <li><b>6.</b> [First touch — you know exactly where]</li>
+            <li><b>7.</b> [The guy who built this whole thing]</li>
           </ul>
           <h3>Down</h3>
           <ul>
-            <li><b>2.</b> [The recurring star of our dates]</li>
-            <li><b>3.</b> [The arcade we visited recently]</li>
+            <li><b>2.</b> [Our pasta staple]</li>
+            <li><b>3.</b> [The birthday girl herself]</li>
+            <li><b>4.</b> [Our stay-in spot]</li>
           </ul>
           <div class="pager"><button class="btn" id="cwCheck">Check</button></div>
         </div>
@@ -596,7 +597,7 @@
       <header class="nyt-head">
         <div class="label">the aditi games — no. 002</div>
         <h3 class="nyt-title">Us-Wordle</h3>
-        <div class="nyt-byline">Five words, all about us — <span id="wdRound">word 1 of 5</span></div>
+        <div class="nyt-byline">Eight words, all about us — <span id="wdRound">word 1 of 8</span></div>
       </header>
       <div class="wd-grid" id="wdGrid"></div>
       <div class="wd-keyboard" id="wdKeys"></div>
@@ -648,14 +649,15 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
    CALIB across r0 — BURGER down c5 — LOCO down c1
    JOEL across r2 — KNEE across r4 — ADITI across r5 */
 const CW_WORDS = [
-  { word: 'CALIB',  dir: 'A', r: 0, c: 1 },
-  { word: 'BURGER', dir: 'D', r: 0, c: 5 },
-  { word: 'LOCO',   dir: 'D', r: 1, c: 1 },
-  { word: 'JOEL',   dir: 'A', r: 2, c: 0 },
-  { word: 'KNEE',   dir: 'A', r: 4, c: 2 },
-  { word: 'ADITI',  dir: 'A', r: 5, c: 0 },
+  { word: 'RASMALAI', dir: 'A', r: 0, c: 0 },
+  { word: 'SPAG',    dir: 'D', r: 0, c: 2 },
+  { word: 'ADITI',   dir: 'D', r: 0, c: 4 },
+  { word: 'AIRBNB',  dir: 'D', r: 0, c: 6 },
+  { word: 'CALIB',   dir: 'A', r: 4, c: 1 },
+  { word: 'KNEE',    dir: 'A', r: 6, c: 4 },
+  { word: 'JOEL',    dir: 'A', r: 7, c: 0 },
 ];
-const ROWS = 6, COLS = 6;
+const ROWS = 8, COLS = 8;
 const cwGrid = document.getElementById('cwGrid');
 const cwCells = {};
 for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
@@ -670,12 +672,13 @@ CW_WORDS.forEach(w => [...w.word].forEach((ch, i) => {
 const starts = CW_WORDS.map(w => ({
   key: w.r + ',' + w.c,
   dir: w.dir,
-  label: { 'CALIB': '[California burrito · our favourite place to eat]',
-           'BURGER': '[The recurring star of our dates]',
-           'LOCO': '[The arcade we visited recently]',
-           'JOEL': '[The guy who built this whole thing]',
+  label: { 'RASMALAI': '[Her favourite dessert · you know the one]',
+           'SPAG': '[Our pasta staple]',
+           'ADITI': '[The birthday girl herself]',
+           'AIRBNB': '[Our stay-in spot]',
+           'CALIB': '[California burrito · our favourite place to eat]',
            'KNEE': '[First touch · you know exactly where]',
-           'ADITI': '[The birthday girl herself]' }[w.word],
+           'JOEL': '[The guy who built this whole thing]' }[w.word],
   word: w.word,
 })).sort((a, b) => {
   const [ar, ac] = a.key.split(',').map(Number), [br, bc] = b.key.split(',').map(Number);
@@ -719,8 +722,8 @@ document.getElementById('cwCheck').addEventListener('click', () => {
   document.getElementById('cwNote').textContent = all ? 'Solved! Of course you knew them all ♥' : 'Not yet — keep going ?';
 });
 
-/* ---------- Us-Wordle — five words, one after another ---------- */
-const WD_WORDS = ['ADITI', 'PASTA', 'NINTH', 'GOMMA', 'CUTUS']; // ← your five words
+/* ---------- Us-Wordle — eight words, one after another ---------- */
+const WD_WORDS = ['ADITI', 'PASTA', 'NINTH', 'GOMMA', 'CUTUS', 'RAMEN', 'SUSHI', 'BUBBA']; // ← your eight words
 const wdGrid = document.getElementById('wdGrid');
 const wdNote = document.getElementById('wdNote');
 const wdRoundEl = document.getElementById('wdRound');
