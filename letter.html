@@ -43,19 +43,24 @@
 
   .cut1, .cut2, .cut3, .cut4 { white-space: nowrap; }
 
+  .doodle { width: 26px; opacity: .8; pointer-events: none; }
+  .d1 { left: 10%; top: 2%; translate: 0 0; }
+  .d2 { left: 90%; top: 52%; translate: 0 0; }
+  .d3 { left: 78%; top: 88%; translate: 0 0; rotate: 20deg; }
+
   /* the letter itself */
   .letter {
     width: clamp(260px, 62%, 470px);
     padding: clamp(1.6rem, 4vw, 2.6rem);
     border-radius: 4px;
-    box-shadow: 0 24px 50px rgba(0, 0, 0, .45);
+    box-shadow: 0 24px 50px rgba(80, 56, 51, .3);
     text-align: center;
     position: relative;
     z-index: 3;
   }
   .letter .script { font-size: clamp(1.9rem, 5vw, 2.6rem); display: block; }
-  .letter p { font-size: clamp(.98rem, 2.4vw, 1.12rem); line-height: 1.65; margin-top: 1rem; color: #6e4a54; }
-  .letter .sig { margin-top: 1.2rem; font-style: italic; color: #9a6b76; }
+  .letter p { font-size: clamp(.98rem, 2.4vw, 1.12rem); line-height: 1.65; margin-top: 1rem; color: #5d4436; }
+  .letter .sig { margin-top: 1.2rem; font-style: italic; color: #a0564e; }
 
   /* state after things come out */
   .scene.revealed .p1 { translate: -172% -88%; rotate: -10deg; z-index: 2; }
@@ -98,6 +103,11 @@
 <body>
   <div class="scene" id="scene">
     <div class="pile" aria-hidden="false">
+      <!-- doodles -->
+      <svg class="doodle d1" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 L22 18 L36 20 L22 22 L20 36 L18 22 L4 20 L18 18 Z" fill="none" stroke="#8e2a26" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <svg class="doodle d2" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6 L21.5 17 L32 18.5 L21.5 20 L20 34 L18.5 20 L8 18.5 L18.5 17 Z" fill="none" stroke="#8e2a26" stroke-width="1.4" stroke-linejoin="round"/></svg>
+      <svg class="doodle d3" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 30 Q12 8 30 10 Q36 12 30 18 Q20 26 12 30 Z" fill="none" stroke="#a8423c" stroke-width="1.5"/></svg>
+
       <!-- polaroid placeholders — swap the emoji divs for <img> later -->
       <figure class="polaroid p1"><div class="photo">🌸</div><figcaption>[her photo 1]</figcaption></figure>
       <figure class="polaroid p2"><div class="photo">🌻</div><figcaption>[her photo 2]</figcaption></figure>

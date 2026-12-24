@@ -1,60 +1,79 @@
-/* ---------- Shared styles for the whole birthday site ---------- */
-@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Great+Vibes&display=swap");
+/* ---------- Shared styles · vintage cream + deep red scrapbook ---------- */
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Great+Vibes&family=Special+Elite&display=swap");
 
 :root {
-  --maroon: #4a0e12;
-  --maroon-deep: #350a0d;
-  --paper: #fdf7f2;
-  --paper-edge: #f3e4dc;
-  --seal: #b97a6d;
-  --rose: #a9656f;
-  --ink: #6e4a54;
-  --gold: #c9a36b;
+  --bg: #e9e1d5;            /* aged cream page */
+  --paper: #f5efe3;         /* lighter paper card */
+  --paper-edge: #e3d9c8;
+  --red: #8e2a26;           /* primary deep red */
+  --red-deep: #6e1f1c;
+  --red-soft: #a8423c;
+  --ink: #503833;           /* warm dark brown text */
+  --faded: rgba(142, 42, 38, .55);
+  --tape: rgba(214, 196, 168, .85);
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
   background:
-    radial-gradient(120% 90% at 50% 0%, #5c1218 0%, var(--maroon) 55%, var(--maroon-deep) 100%);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.34 0 0 0 0 0.27 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23p)'/%3E%3C/svg%3E"),
+    var(--bg);
   color: var(--ink);
   font-family: "Cormorant Garamond", serif;
   min-height: 100vh;
   -webkit-tap-highlight-color: transparent;
 }
 
-.script { font-family: "Great Vibes", cursive; color: var(--rose); }
+.script { font-family: "Great Vibes", cursive; color: var(--red); }
+.type { font-family: "Special Elite", monospace; letter-spacing: .28em; text-transform: uppercase; font-size: .74rem; color: var(--faded); }
 
 .btn {
   display: inline-block;
-  padding: .55rem 1.7rem;
-  border: 1px solid var(--seal);
-  border-radius: 999px;
-  color: var(--seal);
-  background: transparent;
-  font-family: inherit;
+  padding: .6rem 1.8rem;
+  border: none;
+  border-radius: 10px;
+  color: #f6ecdd;
+  background: var(--red);
+  box-shadow: 0 6px 16px rgba(110, 31, 28, .35);
+  font-family: "Special Elite", monospace;
   font-size: .85rem;
-  letter-spacing: .25em;
+  letter-spacing: .18em;
   text-transform: uppercase;
   cursor: pointer;
   text-decoration: none;
-  transition: background .3s ease, color .3s ease;
+  transition: translate .2s ease, box-shadow .2s ease, background .3s ease;
 }
-.btn:hover, .btn:focus-visible { background: var(--seal); color: #fff; }
+.btn:hover, .btn:focus-visible { background: var(--red-deep); translate: 0 -2px; box-shadow: 0 9px 20px rgba(110, 31, 28, .4); }
 
 /* paper texture used by cards / polaroids / the letter */
 .paper-tex {
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.72 0 0 0 0 0.6 0 0 0 0 0.55 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.38 0 0 0 0 0.3 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),
     var(--paper);
 }
 
-/* polaroid */
+/* polaroid with a paperclip */
 .polaroid {
-  background: #fff;
-  padding: 8px 8px 30px;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, .35);
+  position: relative;
+  background: #f2ecdf;
+  padding: 10px 10px 34px;
+  box-shadow: 0 12px 26px rgba(80, 56, 51, .28);
   border-radius: 2px;
+}
+.polaroid::before {          /* the paperclip */
+  content: "";
+  position: absolute;
+  top: -14px;
+  right: 18px;
+  width: 14px;
+  height: 34px;
+  border: 2.5px solid #9b9186;
+  border-radius: 7px 7px 3px 3px;
+  border-bottom: none;
+  box-shadow: inset 0 0 0 1.5px #f2ecdf, inset 0 0 0 4px #9b9186;
+  rotate: 6deg;
+  z-index: 2;
 }
 .polaroid .photo {
   width: 100%;
@@ -62,28 +81,40 @@ body {
   display: grid;
   place-items: center;
   font-size: 2.4rem;
-  background: linear-gradient(145deg, #e8d8dd, #d8c2c9);
+  background: linear-gradient(150deg, #e7d9c9, #d9c5b4);
 }
 .polaroid figcaption {
   font-size: .95rem;
   text-align: center;
-  margin-top: 8px;
-  color: #5d3a42;
+  margin-top: 10px;
+  color: #7c4a40;
   letter-spacing: .04em;
 }
 
-/* cutout "fact" chip */
+/* cutout "fact" scrap, taped on */
 .cutout {
+  position: relative;
   display: inline-block;
-  padding: .5rem 1.1rem;
-  background: #fff8ef;
-  color: #7a4a3e;
-  border: 1.5px solid rgba(0, 0, 0, .06);
-  border-radius: 2px 14px 3px 16px / 3px 16px 2px 14px;
-  box-shadow: 0 8px 18px rgba(0, 0, 0, .3);
+  padding: .55rem 1.2rem;
+  background: #f7efe1;
+  color: #8e2a26;
+  border: 1px solid rgba(142, 42, 38, .18);
+  border-radius: 2px 12px 3px 14px / 3px 14px 2px 12px;
+  box-shadow: 0 8px 18px rgba(80, 56, 51, .22);
   font-size: 1.02rem;
   letter-spacing: .03em;
 }
+.cutout::before, .cutout::after {   /* little tape strips */
+  content: "";
+  position: absolute;
+  width: 44px;
+  height: 16px;
+  background: var(--tape);
+  opacity: .8;
+  top: -9px;
+}
+.cutout::before { left: 14%; rotate: -6deg; }
+.cutout::after { right: 14%; rotate: 5deg; }
 
 /* page navigation between chapters */
 .pager {
@@ -93,17 +124,17 @@ body {
   align-items: center;
   padding: 2.5rem 0 3.5rem;
 }
-.pager .hint { color: rgba(255, 230, 220, .55); font-size: .85rem; letter-spacing: .2em; text-transform: uppercase; }
+.pager .hint { color: var(--faded); font-family: "Special Elite", monospace; font-size: .78rem; letter-spacing: .2em; text-transform: uppercase; }
 
 /* cute shared footer */
 .footer {
   text-align: center;
   padding: 3rem 1rem 2.5rem;
-  color: rgba(255, 226, 214, .65);
+  color: var(--faded);
 }
-.footer .script { font-size: 2rem; color: #e2a99c; }
-.footer .small { font-size: .8rem; letter-spacing: .3em; text-transform: uppercase; margin-top: .6rem; }
-.footer .heart { display: inline-block; animation: hb-beat 1.6s ease-in-out infinite; }
+.footer .script { font-size: 2rem; }
+.footer .small { font-family: "Special Elite", monospace; font-size: .72rem; letter-spacing: .3em; text-transform: uppercase; margin-top: .6rem; color: var(--faded); }
+.footer .heart { display: inline-block; animation: hb-beat 1.6s ease-in-out infinite; color: var(--red); }
 @keyframes hb-beat {
   0%, 100% { scale: 1; }
   12% { scale: 1.25; }
