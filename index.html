@@ -399,6 +399,8 @@
     text-align: center; text-transform: uppercase; caret-color: var(--red);
   }
   .cell input:focus { outline: 2px solid var(--red); }
+  .cell input.hl { background: rgba(148, 65, 60, .18); }
+  .cell input.sel { background: rgba(148, 65, 60, .38); }
   .cell.block { visibility: hidden; }
   .cell .num { position: absolute; top: 1px; left: 3px; font-size: .52rem; color: var(--red); pointer-events: none; }
   .cell input.ok { border-color: var(--red); background: rgba(107,26,30,.14); }
@@ -406,6 +408,17 @@
   .clues { max-width: 300px; font-size: .88rem; line-height: 1.6; color: #5c4742; }
   .clues h3 { font-size: .68rem; letter-spacing: .25em; text-transform: uppercase; color: var(--red); margin: .8rem 0 .3rem; }
   .clues li { margin-left: 1.2rem; }
+
+  /* confetti on the crossword win */
+  .confetti-host { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
+  .confetti-host i {
+    position: absolute; top: -14px; width: 7px; height: 12px; border-radius: 2px; opacity: .95;
+    animation: conf-fall linear forwards;
+  }
+  @keyframes conf-fall {
+    from { transform: translate(0, 0) rotate(0deg); }
+    to   { transform: translate(var(--x, 0px), 92vh) rotate(var(--rot, 540deg)); }
+  }
 
   /* wordle */
   .wd-grid { display: grid; gap: 6px; justify-content: center; }
@@ -572,16 +585,19 @@
         <div class="clues">
           <h3>Across</h3>
           <ul>
-            <li><b>1.</b> [Her favourite dessert · you know the one]</li>
-            <li><b>5.</b> [California burrito — our favourite place to eat]</li>
-            <li><b>6.</b> [First touch — you know exactly where]</li>
-            <li><b>7.</b> [The guy who built this whole thing]</li>
+            <li><b>2.</b> Our funniest thing to call each other</li>
+            <li><b>4.</b> The arcade where we went a little crazy</li>
+            <li><b>6.</b> What I call you when I'm being soft</li>
+            <li><b>8.</b> Your favourite lighting for pics</li>
+            <li><b>9.</b> Today's star, and the reason this puzzle exists</li>
           </ul>
           <h3>Down</h3>
           <ul>
-            <li><b>2.</b> [Our pasta staple]</li>
-            <li><b>3.</b> [The birthday girl herself]</li>
-            <li><b>4.</b> [Our stay-in spot]</li>
+            <li><b>1.</b> Our mutual staple food spot</li>
+            <li><b>2.</b> My girly's stress buster</li>
+            <li><b>3.</b> Our Bangalore date where pins took the hits</li>
+            <li><b>5.</b> Our recent date item</li>
+            <li><b>7.</b> What we spill when we gossip</li>
           </ul>
           <div class="pager"><button class="btn" id="cwCheck">Check</button></div>
         </div>
@@ -703,82 +719,178 @@ const io = new IntersectionObserver((entries) => {
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 /* ================= GAMES ================= */
 
-/* ---------- Mini Crossword — 6x6 ----------
-   CALIB across r0 — BURGER down c5 — LOCO down c1
-   JOEL across r2 — KNEE across r4 — ADITI across r5 */
-const CW_WORDS = [
-  { word: 'RASMALAI', dir: 'A', r: 0, c: 0 },
-  { word: 'SPAG',    dir: 'D', r: 0, c: 2 },
-  { word: 'ADITI',   dir: 'D', r: 0, c: 4 },
-  { word: 'AIRBNB',  dir: 'D', r: 0, c: 6 },
-  { word: 'CALIB',   dir: 'A', r: 4, c: 1 },
-  { word: 'KNEE',    dir: 'A', r: 6, c: 4 },
-  { word: 'JOEL',    dir: 'A', r: 7, c: 0 },
+/* ---------- Mini Crossword — the exact 8x8 ----------
+   # squares are blocked; answers live only in the check step. */
+const CW_GRID = [
+  '####C###',
+  'GOMMA##B',
+  'Y###LOCO',
+  'M#S#I##W',
+  '#BUBBA#L',
+  'T#S####I',
+  'E#H##SUN',
+  'ADITI##G',
 ];
+const CW_WORDS = [
+  { n: 2, dir: 'A', r: 1, c: 0, answer: 'GOMMA' },
+  { n: 4, dir: 'A', r: 2, c: 4, answer: 'LOCO' },
+  { n: 6, dir: 'A', r: 4, c: 1, answer: 'BUBBA' },
+  { n: 8, dir: 'A', r: 6, c: 5, answer: 'SUN' },
+  { n: 9, dir: 'A', r: 7, c: 0, answer: 'ADITI' },
+  { n: 1, dir: 'D', r: 0, c: 4, answer: 'CALIB' },
+  { n: 2, dir: 'D', r: 1, c: 0, answer: 'GYM' },
+  { n: 3, dir: 'D', r: 1, c: 7, answer: 'BOWLING' },
+  { n: 5, dir: 'D', r: 3, c: 2, answer: 'SUSHI' },
+  { n: 7, dir: 'D', r: 5, c: 0, answer: 'TEA' },
+];
+const CW_NUMS = { '0,4': 1, '1,0': 2, '1,7': 3, '2,4': 4, '3,2': 5, '4,1': 6, '5,0': 7, '6,5': 8, '7,0': 9 };
 const ROWS = 8, COLS = 8;
 const cwGrid = document.getElementById('cwGrid');
-const cwCells = {};
+const cwCells = {};   // 'r,c' -> { el, input, ch, across, down }
 for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-  const div = document.createElement('div'); div.className = 'cell block';
-  cwGrid.appendChild(div); cwCells[r + ',' + c] = div;
-}
-CW_WORDS.forEach(w => [...w.word].forEach((ch, i) => {
-  const key = (w.dir === 'A' ? w.r : w.r + i) + ',' + (w.dir === 'A' ? w.c + i : w.c);
-  cwCells[key].classList.remove('block');
-}));
-/* clue numbers, row-major over word starts */
-const starts = CW_WORDS.map(w => ({
-  key: w.r + ',' + w.c,
-  dir: w.dir,
-  label: { 'RASMALAI': '[Her favourite dessert · you know the one]',
-           'SPAG': '[Our pasta staple]',
-           'ADITI': '[The birthday girl herself]',
-           'AIRBNB': '[Our stay-in spot]',
-           'CALIB': '[California burrito · our favourite place to eat]',
-           'KNEE': '[First touch · you know exactly where]',
-           'JOEL': '[The guy who built this whole thing]' }[w.word],
-  word: w.word,
-})).sort((a, b) => {
-  const [ar, ac] = a.key.split(',').map(Number), [br, bc] = b.key.split(',').map(Number);
-  return ar - br || ac - bc;
-});
-starts.forEach((s, i) => {
-  const n = document.createElement('span'); n.className = 'num'; n.textContent = i + 1;
-  cwCells[s.key].prepend(n);
-});
-CW_WORDS.forEach(w => [...w.word].forEach((ch, i) => {
-  const key = (w.dir === 'A' ? w.r : w.r + i) + ',' + (w.dir === 'A' ? w.c + i : w.c);
-  const cell = cwCells[key];
-  if (!cell.querySelector('input')) {
+  const div = document.createElement('div');
+  if (CW_GRID[r][c] === '#') {
+    div.className = 'cell block';
+  } else {
+    div.className = 'cell';
     const input = document.createElement('input');
-    input.maxLength = 1; input.setAttribute('aria-label', 'crossword letter ' + key);
-    input.addEventListener('input', () => { input.value = input.value.toUpperCase(); input.classList.remove('ok','bad'); });
-    input.addEventListener('keydown', (e) => {
-      const dirs = { ArrowRight:[0,1], ArrowLeft:[0,-1], ArrowDown:[1,0], ArrowUp:[-1,0] };
-      if (dirs[e.key]) {
-        const [dr, dc] = dirs[e.key], [r, c] = key.split(',').map(Number);
-        for (let s = 1; s < 7; s++) {
-          const k = (r + dr*s) + ',' + (c + dc*s);
-          if (cwCells[k] && !cwCells[k].classList.contains('block')) { cwCells[k].querySelector('input')?.focus(); break; }
-        }
-      }
-    });
-    cell.appendChild(input);
+    input.maxLength = 1;
+    input.autocomplete = 'off';
+    input.setAttribute('aria-label', 'crossword row ' + (r + 1) + ' column ' + (c + 1));
+    input.dataset.key = r + ',' + c;
+    div.appendChild(input);
+    cwCells[r + ',' + c] = { el: div, input, ch: CW_GRID[r][c], across: null, down: null };
   }
-}));
+  cwGrid.appendChild(div);
+}
+CW_WORDS.forEach(w => {
+  w.cells = [...w.answer].map((_, i) =>
+    w.dir === 'A' ? w.r + ',' + (w.c + i) : (w.r + i) + ',' + w.c);
+  w.cells.forEach(key => { cwCells[key][w.dir === 'A' ? 'across' : 'down'] = w; });
+});
+Object.entries(CW_NUMS).forEach(([key, n]) => {
+  const s = document.createElement('span'); s.className = 'num'; s.textContent = n;
+  cwCells[key].el.prepend(s);
+});
 document.getElementById('cwDate').textContent =
   new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-document.getElementById('cwCheck').addEventListener('click', () => {
-  let all = true;
-  CW_WORDS.forEach(w => [...w.word].forEach((ch, i) => {
-    const key = (w.dir === 'A' ? w.r : w.r + i) + ',' + (w.dir === 'A' ? w.c + i : w.c);
-    const input = cwCells[key].querySelector('input');
-    const ok = input.value.toUpperCase() === ch;
-    input.classList.toggle('ok', ok); input.classList.toggle('bad', !ok && input.value !== '');
-    if (!ok) all = false;
-  }));
-  document.getElementById('cwNote').textContent = all ? 'Solved! Of course you knew them all ♥' : 'Not yet — keep going ?';
+
+/* selection + highlight */
+let cwSel = null, cwDir = 'A';
+function cwWordAt(key, dir) {
+  const cell = cwCells[key];
+  if (!cell) return null;
+  return dir === 'A' ? cell.across : cell.down;
+}
+function cwPaint() {
+  Object.values(cwCells).forEach(cell => cell.input.classList.remove('hl', 'sel'));
+  if (!cwSel) return;
+  const w = cwWordAt(cwSel, cwDir);
+  if (!w) { cwDir = cwDir === 'A' ? 'D' : 'A'; return cwPaint(); }
+  w.cells.forEach(key => cwCells[key].input.classList.add('hl'));
+  cwCells[cwSel].input.classList.add('sel');
+}
+function cwSelect(key, forceDir) {
+  const cell = cwCells[key];
+  if (!cell) return;
+  if (forceDir) cwDir = forceDir;
+  else if (cwSel === key) {           // second tap on the same square flips direction
+    const other = cwWordAt(key, cwDir === 'A' ? 'D' : 'A');
+    if (other) cwDir = cwDir === 'A' ? 'D' : 'A';
+  } else if (!cwWordAt(key, cwDir)) {
+    cwDir = cwDir === 'A' ? 'D' : 'A';
+  }
+  cwSel = key;
+  cwPaint();
+  cwCells[key].input.focus();
+}
+cwGrid.addEventListener('pointerdown', (e) => {
+  const input = e.target.closest('input');
+  if (input) cwSelect(input.dataset.key);
 });
+
+/* typing auto-advances inside the active word */
+cwGrid.addEventListener('input', (e) => {
+  const input = e.target;
+  if (!input.dataset || !input.dataset.key) return;
+  input.value = input.value.toUpperCase().replace(/[^A-Z]/g, '');
+  input.classList.remove('ok', 'bad');
+  const w = cwWordAt(input.dataset.key, cwDir);
+  if (!w) return;
+  const idx = w.cells.indexOf(input.dataset.key);
+  const next = w.cells[idx + 1];
+  if (next) cwCells[next].input.focus();
+});
+cwGrid.addEventListener('keydown', (e) => {
+  const input = e.target;
+  if (!input.dataset || !input.dataset.key) return;
+  const key = input.dataset.key;
+  const [r, c] = key.split(',').map(Number);
+  if (e.key === 'Backspace') {
+    if (input.value === '') {
+      const w = cwWordAt(key, cwDir);
+      if (w) {
+        const idx = w.cells.indexOf(key);
+        const prev = w.cells[idx - 1];
+        if (prev) { const p = cwCells[prev].input; p.value = ''; p.focus(); }
+      }
+    }
+    return;
+  }
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    const dirs = { ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0] };
+    const [dr, dc] = dirs[e.key];
+    for (let s = 1; s < Math.max(ROWS, COLS); s++) {
+      const k = (r + dr * s) + ',' + (c + dc * s);
+      if (cwCells[k]) { cwSelect(k); return; }
+    }
+  }
+});
+cwGrid.addEventListener('focusin', (e) => {
+  const input = e.target;
+  if (!input.dataset || !input.dataset.key) return;
+  if (cwSel !== input.dataset.key) cwSelect(input.dataset.key);
+});
+
+/* check — wrong letters go pink, a full solve bursts confetti */
+document.getElementById('cwCheck').addEventListener('click', () => {
+  let all = true, filled = true;
+  Object.values(cwCells).forEach(cell => {
+    const ok = cell.input.value.toUpperCase() === cell.ch;
+    cell.input.classList.toggle('ok', ok && cell.input.value !== '');
+    cell.input.classList.toggle('bad', !ok && cell.input.value !== '');
+    if (!ok) all = false;
+    if (cell.input.value === '') filled = false;
+  });
+  const note = document.getElementById('cwNote');
+  if (all) {
+    note.textContent = 'Happy Birthday, Aditi!';
+    confettiBurst();
+  } else if (!filled) {
+    note.textContent = 'Some squares are still empty';
+  } else {
+    note.textContent = 'Not yet — keep going ?';
+  }
+});
+function confettiBurst() {  const host = document.createElement('div');
+  host.className = 'confetti-host';
+  const colors = ['#6b1a1e', '#94413c', '#e7d7c4', '#c9a86a', '#47100f'];
+  for (let i = 0; i < 80; i++) {
+    const p = document.createElement('i');
+    p.style.left = Math.random() * 100 + '%';
+    p.style.background = colors[i % colors.length];
+    p.style.setProperty('--x', Math.round(Math.random() * 120 - 60) + 'px');
+    p.style.setProperty('--rot', Math.round(Math.random() * 720 - 360) + 'deg');
+    p.style.animationDelay = Math.random() * .7 + 's';
+    p.style.animationDuration = 1.6 + Math.random() * 1.5 + 's';
+    host.appendChild(p);
+  }
+  const card = document.getElementById('p-cross');
+  card.style.position = card.style.position || 'relative';
+  card.appendChild(host);
+  setTimeout(() => host.remove(), 4200);
+}
 
 /* ---------- Us-Wordle — eight words, one after another ---------- */
 const WD_WORDS = ['ADITI', 'PASTA', 'NINTH', 'GOMMA', 'CUTUS', 'RAMEN', 'SUSHI', 'BUBBA']; // ← your eight words
