@@ -46,7 +46,8 @@ h1, h2, h3, .editorial { font-family: var(--editorial); font-weight: 400; }
 .label {
   font-family: var(--body);
   font-size: .64rem;
-  letter-spacing: .3em;
+  font-weight: 700;
+  letter-spacing: -.04em;
   text-transform: uppercase;
   color: var(--red-soft);
 }
