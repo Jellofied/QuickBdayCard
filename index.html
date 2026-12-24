@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>You're Invited</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23b97a6d' d='M50 8 L61 38 L93 38 L67 57 L77 89 L50 70 L23 89 L33 57 L7 38 L39 38 Z'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Great+Vibes&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --maroon: #4a0e12;
+    --maroon-deep: #350a0d;
+    --envelope: #fbeef1;
+    --envelope-shade: #f3dde3;
+    --envelope-inner: #e9ccd4;
+    --seal: #b97a6d;
+    --ink: #7a5560;
+    --card: #fdf7f2;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    background:
+      radial-gradient(120% 90% at 50% 10%, #5c1218 0%, var(--maroon) 55%, var(--maroon-deep) 100%);
+    font-family: "Cormorant Garamond", serif;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ---------------- Stage ---------------- */
+  .stage {
+    position: relative;
+    width: min(88vw, 480px);
+    aspect-ratio: 4 / 3;
+    perspective: 1400px;
+    cursor: pointer;
+    translate: 0px; /* identity, avoids stacking shift when transforms change */
+  }
+
+  .stage:focus-visible {
+    outline: 2px solid #e9b9a8;
+    outline-offset: 12px;
+    border-radius: 8px;
+  }
+
+  /* ---------------- Envelope ---------------- */
+  .envelope {
+    position: absolute;
+    inset: 0;
+    transition: opacity .7s ease .9s, translate .7s ease .9s, scale .7s ease .9s;
+  }
+
+  .env-back {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, var(--envelope) 0%, var(--envelope-shade) 100%);
+    border-radius: 6px;
+    box-shadow:
+      0 30px 60px rgba(0, 0, 0, .45),
+      0 10px 20px rgba(0, 0, 0, .3);
+  }
+
+  /* inner shadow seen once the flap opens */
+  .env-inner {
+    position: absolute;
+    inset: 0;
+    background: var(--envelope-inner);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    filter: brightness(.82);
+  }
+
+  /* ---------------- Card (inside envelope) ---------------- */
+  .card {
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    top: 10%;
+    bottom: 6%;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.72 0 0 0 0 0.6 0 0 0 0 0.55 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),
+      var(--card);
+    border-radius: 4px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    transition: none;
+  }
+
+  .card-content {
+    text-align: center;
+    padding: 1.5rem;
+    opacity: 0;
+    translate: 0 14px;
+    transition: opacity .8s ease, translate .8s ease;
+  }
+
+  .card-script {
+    font-family: "Great Vibes", cursive;
+    font-size: clamp(1.9rem, 6.5vw, 3rem);
+    color: #a9656f;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .card-sub {
+    margin-top: .8rem;
+    letter-spacing: .35em;
+    text-transform: uppercase;
+    font-size: .72rem;
+    color: var(--ink);
+  }
+
+  .card-enter {
+    margin-top: 1.6rem;
+    display: inline-block;
+    padding: .55rem 1.6rem;
+    border: 1px solid var(--seal);
+    border-radius: 999px;
+    color: var(--seal);
+    background: transparent;
+    font-family: inherit;
+    font-size: .85rem;
+    letter-spacing: .25em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background .3s ease, color .3s ease;
+  }
+  .card-enter:hover { background: var(--seal); color: #fff; }
+
+  /* ---------------- Flap ---------------- */
+  .flap {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 56%;
+    background: linear-gradient(180deg, var(--envelope) 0%, #f6e2e8 100%);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center;
+    rotate: 0deg;
+    z-index: 4;
+    backface-visibility: visible;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .12);
+    transition: rotate .9s cubic-bezier(.65, 0, .35, 1);
+  }
+  /* subtle fold edges on the flap */
+  .flap::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 42%, rgba(0,0,0,.05) 50%, transparent 58%);
+  }
+
+  /* ---------------- Pocket (front, hides card bottom) ---------------- */
+  .pocket {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(170deg, var(--envelope) 20%, var(--envelope-shade) 100%);
+    clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%);
+    z-index: 3;
+  }
+  .pocket::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(115deg, rgba(0,0,0,.06) 0%, transparent 30%),
+      linear-gradient(-115deg, rgba(0,0,0,.06) 0%, transparent 30%);
+  }
+
+  /* ---------------- Glitter star seal ---------------- */
+  .seal {
+    position: absolute;
+    left: 50%;
+    top: 56%;
+    translate: -50% -50%;
+    z-index: 5;
+    width: 84px;
+    height: 84px;
+    display: grid;
+    place-items: center;
+    transition: opacity .35s ease, scale .35s ease;
+  }
+  .seal svg { width: 100%; height: 100%; filter: drop-shadow(0 3px 5px rgba(0,0,0,.25)); }
+
+  .seal-ring {
+    position: absolute;
+    inset: -34px;
+    pointer-events: none;
+  }
+  .seal-ring text {
+    font-family: "Cormorant Garamond", serif;
+    font-size: 15px;
+    letter-spacing: .45em;
+    fill: #5d3a42;
+  }
+
+  /* idle pulse on the whole stage */
+  .stage::before {
+    content: "";
+    position: absolute;
+    inset: -14%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255, 190, 170, .10), transparent 70%);
+    animation: breathe 3.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes breathe {
+    0%, 100% { opacity: .5; scale: 1; }
+    50% { opacity: 1; scale: 1.06; }
+  }
+
+  /* ---------------- Open state ---------------- */
+  .stage.open { cursor: default; }
+  .stage.open::before { animation: none; opacity: 0; transition: opacity .5s; }
+  .stage.open .seal { opacity: 0; scale: .6; pointer-events: none; }
+  .stage.open .flap { rotate: -180deg; z-index: 1; }
+  .stage.open .card {
+    animation: card-out 1.9s cubic-bezier(.22, 1, .3, 1) .55s forwards;
+  }
+  .stage.open .card-content {
+    opacity: 1;
+    translate: 0 0;
+    transition-delay: 1.7s;
+  }
+
+  @keyframes card-out {
+    0%   { translate: 0 0; scale: 1; opacity: 1; z-index: 2; }
+    45%  { translate: 0 -70%; scale: 1.04; z-index: 6; }
+    100% { translate: 0 -56%; scale: 1.18; z-index: 6; opacity: 1; }
+  }
+
+  /* reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .stage.open .flap { transition: none; }
+    .stage.open .card { animation-duration: .01s; animation-delay: 0s; }
+    .stage.open .card-content { transition-delay: .3s; }
+    .stage::before { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage" role="button" tabindex="0" aria-label="Open the envelope">
+  <!-- envelope -->
+  <div class="envelope" aria-hidden="true">
+    <div class="env-back"></div>
+    <div class="env-inner"></div>
+
+    <!-- the card that comes out -->
+    <div class="card" id="card">
+      <div class="card-content">
+        <div class="card-script">Happy Birthday, Aditi</div>
+        <div class="card-sub">I made something for you</div>
+        <button class="card-enter" id="enterBtn" type="button">Enter</button>
+      </div>
+    </div>
+
+    <!-- flap -->
+    <div class="flap"></div>
+    <!-- front pocket -->
+    <div class="pocket"></div>
+
+    <!-- glitter star seal + click-to-open ring -->
+    <div class="seal" aria-hidden="true">
+      <svg viewBox="0 0 100 100">
+        <defs>
+          <filter id="glitter" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="noise"/>
+            <feColorMatrix in="noise" type="matrix"
+              values="0 0 0 0 0.98  0 0 0 0 0.86  0 0 0 0 0.82  0 0 0 0.9 0" result="grain"/>
+            <feComposite in="grain" in2="SourceAlpha" operator="in" result="sparkle"/>
+            <feBlend in="SourceGraphic" in2="sparkle" mode="screen"/>
+          </filter>
+        </defs>
+        <linearGradient id="starGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#c98d80"/>
+          <stop offset="100%" stop-color="#a96256"/>
+        </linearGradient>
+        <path filter="url(#glitter)" fill="url(#starGrad)"
+          d="M50 8 L61 38 L93 38 L67 57 L77 89 L50 70 L23 89 L33 57 L7 38 L39 38 Z"/>
+      </svg>
+      <svg class="seal-ring" viewBox="0 0 200 200">
+        <defs>
+          <path id="ringPath" d="M100,100 m-72,0 a72,72 0 1,1 144,0 a72,72 0 1,1 -144,0"/>
+        </defs>
+        <text text-anchor="middle"><textPath href="#ringPath" startOffset="31%">CLICK&#160;&#160;&#160;&#160;TO&#160;OPEN</textPath></text>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<script>
+  const stage = document.getElementById('stage');
+  let opened = false;
+
+  function open() {
+    if (opened) return;
+    opened = true;
+    stage.classList.add('open');
+    stage.setAttribute('aria-label', 'Envelope opened');
+  }
+
+  stage.addEventListener('click', open);
+  stage.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+  });
+
+  // Hook this up to your main landing page later, e.g. location.href = 'home.html'
+  document.getElementById('enterBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    window.location.href = 'letter.html';
+  });
+</script>
+</body>
+</html>
