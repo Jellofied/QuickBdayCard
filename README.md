@@ -1,32 +1,41 @@
 # QuickBdayCard 💌
 
-A birthday site for **Aditi**. Live at **https://jellofied.github.io/QuickBdayCard/**
+A single-page birthday site for **Aditi**, made by **Joel**.
+Live at **https://jellofied.github.io/QuickBdayCard/**
 
 ## The flow
 
-1. `index.html` — envelope cover: click the star seal, the flap opens, a paper-textured card slides out → Enter
-2. `letter.html` — the main letter with polaroid photos & cutout facts fanning out from behind it
-3. `note.html` — a small personal note with a few photos of the two of them
-4. `games.html` — mini crossword, Wordle (answer: ADITI) and Connections, all about her, plus a cute footer
+One smooth-scrolling page (`index.html`):
+
+1. **Cover** — oxblood red envelope with a centred "CLICK TO OPEN" star seal.
+   Clicking it flips the flap open like a real envelope, slides the letter out
+   from inside, and drops the envelope out of frame.
+2. **The letter** — scroll down and polaroids & cutout facts about her fan out
+   from behind the letter.
+3. **Just us two** — a small personal note with polaroids of the two of them.
+4. **The Aditi Games** — mini crossword, Wordle (answer: ADITI) and Connections,
+   all about her.
+5. **Footer** — a little sign-off from Joel.
 
 ## Editing
 
-Everything you'll want to change is wrapped in `[square brackets]` or marked with
-`← change` comments: the letter text, the note, the polaroid captions, the
-crossword/Connections clues, and `[your name]` in the footers.
-Polaroids are emoji placeholders — swap each `<div class="photo">🌸</div>`
-for `<img src="photos/whatever.jpg">` when you have the real pictures.
+Everything to personalize is in `[square brackets]` in `index.html`: the letter
+and note text, photo captions, crossword clues, Connections groups, and the
+Wordle `ANSWER`. Polaroids use emoji placeholders — replace each
+`<div class="photo">🌸</div>` with `<img src="photos/whatever.jpg">`.
 
-## Tech
+## Fonts
 
-Plain HTML + CSS + JS. No build step, no dependencies.
+Title fonts are **PP Editorial New / Old** (commercial Pangram Pangram fonts).
+Drop the licensed `.woff2` files into `fonts/` as
+`PPEditorialNew-Regular.woff2` and `PPEditorialOld-Regular.woff2` — the
+`@font-face` rules in `styles.css` already point there. Until then, the site
+falls back to `Instrument Serif`. Body copy is Helvetica Neue / Helvetica.
 
 ## Deploy
 
-Already live via GitHub Pages from the `main` branch (Settings → Pages).
-Push updates with:
+GitHub Pages serves `main` automatically. Push updates with:
 
 ```bash
 git add -A && git commit -m "update" && git push
 ```
-
