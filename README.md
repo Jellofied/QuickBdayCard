@@ -29,10 +29,10 @@ into `music/` with these exact names:
 
 | File | Song |
 |---|---|
-| `built-this-way.mp3` | Built This Way (slow remix) — Samantha Ronson |
-| `baat-ban-jaye.mp3` | Baat Ban Jaye — Biddu, from *Qurbani* |
-| `cards.mp3` | Cards — Doja Cat |
-| `streets.mp3` | Streets — Doja Cat |
+| `Built This Way (Slow Remix).mp3` | Built This Way (slow remix) — Samantha Ronson |
+| `Baat Ban Jaye (From Qurbani ).mp3` | Baat Ban Jaye — Biddu, from *Qurbani* |
+| `Doja Cat - Cards (Audio).mp3` | Cards — Doja Cat |
+| `Doja Cat - Streets (Official Video).mp3` | Streets — Doja Cat |
 | `horse-with-no-name.mp3` | A Horse With No Name — America |
 | `hello.mp3` | Hello — Clairo & Rejjie Snow |
 
