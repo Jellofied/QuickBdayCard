@@ -85,12 +85,12 @@ h1, h2, h3, .editorial { font-family: var(--editorial); font-weight: 400; }
     0 4px 10px rgba(40, 8, 10, .18);
   border-radius: 2px;
 }
-.polaroid::before {          /* real paperclip photo, clipped over the edge */
+.polaroid::before {          /* real gold paperclip photo, clipped over the edge */
   content: "";
   position: absolute;
   top: -16px; right: 12px;
   width: 30px; height: 40px;
-  background: url("assets/paperclip.png") center / contain no-repeat;
+  background: url("assets/paperclip-gold.png") center / contain no-repeat;
   mix-blend-mode: multiply;   /* the clip photo has a white ground — multiply melts it into the paper */
   rotate: 8deg;
   z-index: 2;
@@ -171,7 +171,7 @@ h1, h2, h3, .editorial { font-family: var(--editorial); font-weight: 400; }
 /* ---------- footer ---------- */
 .footer {
   text-align: center;
-  padding: 0 1rem;
+  padding: 5rem 1rem 3.5rem;
   background: var(--red);
   border-top: 1px dashed rgba(248, 243, 234, .55);
 }
