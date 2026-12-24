@@ -33,8 +33,6 @@ into `music/` with these exact names:
 | `Baat Ban Jaye (From Qurbani ).mp3` | Baat Ban Jaye — Biddu, from *Qurbani* |
 | `Doja Cat - Cards (Audio).mp3` | Cards — Doja Cat |
 | `Doja Cat - Streets (Official Video).mp3` | Streets — Doja Cat |
-| `horse-with-no-name.mp3` | A Horse With No Name — America |
-| `hello.mp3` | Hello — Clairo & Rejjie Snow |
 
 Play runs the list in order; Loop (on by default) repeats the playlist
 forever, off stops after the last song. Missing files are skipped.
