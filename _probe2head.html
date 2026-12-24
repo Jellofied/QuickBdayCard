@@ -1,0 +1,18 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>music probe 2</title>
+<style>body{font:13px monospace;white-space:pre-wrap;background:#111;color:#9f9}#log2{position:fixed;top:70px;left:8px;z-index:99999;max-width:90%}</style>
+<div id="log2">boot</div>
+<script>
+window.__L = [];
+const logEl = document.createElement('div'); logEl.id = 'log2'; document.documentElement.appendChild(logEl);
+function L(s){ window.__L.push(s); logEl.textContent = window.__L.join('\n'); }
+['play','playing','pause','ended','error','emptied','loadstart','canplay','stalled','abort','waiting'].forEach(ev =>
+  document.addEventListener('DOMContentLoaded', () => {}));
+window.addEventListener('load', () => {
+  const track = document.getElementById('track');
+  ['play','playing','pause','ended','error','emptied','loadstart','canplay','stalled','abort','waiting'].forEach(ev =>
+    track.addEventListener(ev, () => L(ev + ' @' + track.currentTime.toFixed(2) + ' src=' + (track.currentSrc||track.src||'EMPTY').split('/').pop() + ' paused=' + track.paused)));
+  L('trap loaded; TRACKS=' + TRACKS.map(t => t.src.split('/').pop()).join(' , '));
+});
+</script>
