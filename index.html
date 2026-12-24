@@ -986,13 +986,8 @@ wdBuild();
 
 
 /* ================= MUSIC — a small playlist =================
-   Drop the songs in music/ with these exact names:
-     built-this-way.mp3      Built This Way (slow remix) — Samantha Ronson
-     baat-ban-jaye.mp3       Baat Ban Jaye — Biddu (from Qurbani)
-     cards.mp3               Cards — Doja Cat
-     streets.mp3             Streets — Doja Cat
-     horse-with-no-name.mp3  A Horse With No Name — America
-     hello.mp3               Hello — Clairo & Rejjie Snow
+   Songs live in music/ and are listed below by their real filenames —
+   add a new song by dropping the file in music/ and adding a line to TRACKS.
    Play runs through the list in order; Loop (on by default) keeps it
    going forever, off means it stops after the last song. */
 const TRACKS = [
@@ -1031,26 +1026,28 @@ function syncIcons() {
   mMute.classList.toggle('on', track.muted);
 }
 function loadTrack(i) {
+  if (broken.size >= TRACKS.length) { playedBroken = true; syncIcons(); nowLabel(); return; }
   trackIdx = (i + TRACKS.length) % TRACKS.length;
-  if (broken.has(trackIdx)) { nextTrack(1); return; }
-  if (broken.size >= TRACKS.length) { playedBroken = true; nowLabel(); return; }
+  if (broken.has(trackIdx)) { loadTrack(trackIdx + 1); return; }
   track.src = TRACKS[trackIdx].src;
   nowLabel();
 }
 function nextTrack(dir) {
-  if (broken.size >= TRACKS.length) { playedBroken = true; syncIcons(); nowLabel(); return; }
   loadTrack(trackIdx + dir);
 }
 async function playCurrent() {
   wantsPlay = true;
+  if (playedBroken) { syncIcons(); return; }
+  if (!track.src) { track.src = TRACKS[trackIdx].src; nowLabel(); }   // first press: nothing loaded yet — load song 1, don't blacklist it
   try {
     await track.play();
   } catch (err) {
-    // file missing or undecodable — skip to the next song
+    if (!track.error) return syncIcons();   // play was merely interrupted (pause / src change), not a dead file
+    // file missing or undecodable — blacklist it and try the next song
     broken.add(trackIdx);
     if (broken.size >= TRACKS.length) { playedBroken = true; syncIcons(); nowLabel(); return; }
     nextTrack(1);
-    try { await track.play(); } catch (e2) { /* give up quietly */ }
+    return playCurrent();
   }
   syncIcons();
 }
@@ -1063,20 +1060,12 @@ mPlay.addEventListener('click', () => {
 track.addEventListener('play', syncIcons);
 track.addEventListener('pause', syncIcons);
 track.addEventListener('ended', () => {
-  if (trackLoop || trackIdx < TRACKS.length - 1) nextTrack(1);
-  if (!track.paused || track.src) playCurrent();
+  if (!trackLoop && trackIdx >= TRACKS.length - 1) { wantsPlay = false; syncIcons(); return; }   // loop off, last song — stop
+  nextTrack(1);
+  playCurrent();
 });
 mLoop.addEventListener('click', () => { trackLoop = !trackLoop; syncIcons(); });
 mMute.addEventListener('click', () => { track.muted = !track.muted; syncIcons(); });
-track.addEventListener('error', () => {
-  if (!track.src) return;
-  broken.add(trackIdx);
-  syncIcons();
-  if (broken.size >= TRACKS.length) { playedBroken = true; nowLabel(); return; }
-  nextTrack(1);
-  if (wantsPlay) playCurrent();
-  else nowLabel();
-});
 mNow.textContent = '';
 
 </script>
