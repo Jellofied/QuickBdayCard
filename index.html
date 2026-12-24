@@ -645,6 +645,7 @@ function openEnvelope() {
   opened = true;
   story.classList.add('unlocked');
   stage.setAttribute('aria-label', 'Envelope opened');
+  playCurrent();   // the click is the user gesture — start the playlist right away
 }
 stage.addEventListener('click', openEnvelope);
 seal.addEventListener('keydown', (e) => {
