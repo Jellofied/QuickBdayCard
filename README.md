@@ -23,7 +23,21 @@ One smooth-scrolling page (`index.html`):
      CUTUS, RAMEN, SUSHI, BUBBA
 5. **Footer** — a little sign-off from Joel.
 
-Music: three controls top-left (play/pause, loop, mute) → `music/track.mp3`.
+Music: three controls top-left (play/pause, loop, mute) with a six-song
+playlist — the now-playing title shows beside the buttons. Drop the songs
+into `music/` with these exact names:
+
+| File | Song |
+|---|---|
+| `built-this-way.mp3` | Built This Way (slow remix) — Samantha Ronson |
+| `baat-ban-jaye.mp3` | Baat Ban Jaye — Biddu, from *Qurbani* |
+| `cards.mp3` | Cards — Doja Cat |
+| `streets.mp3` | Streets — Doja Cat |
+| `horse-with-no-name.mp3` | A Horse With No Name — America |
+| `hello.mp3` | Hello — Clairo & Rejjie Snow |
+
+Play runs the list in order; Loop (on by default) repeats the playlist
+forever, off stops after the last song. Missing files are skipped.
 
 > Note: LOCO, DINO, KFC, SHAWARMA and BURGER didn't interlock into the 8x8
 > grid — swap words in `CW_WORDS` in `index.html` if you'd like different ones.

@@ -437,7 +437,7 @@
 </head>
 <body>
 
-<!-- music controls — drop your song at music/track.mp3 -->
+<!-- music controls — the six playlist songs go in music/ (see README) -->
 <div class="music" role="group" aria-label="Music controls">
   <button id="mPlay" type="button" aria-label="Play or pause music" title="Play / pause">
     <svg id="icPlay" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
@@ -450,8 +450,9 @@
     <svg id="icVol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg>
     <svg id="icMute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M11 5L6 9H2v6h4l5 4V5z" fill="currentColor" stroke="none"/><path d="M22 9l-6 6M16 9l6 6"/></svg>
   </button>
+  <div class="music-now" id="mNow"></div>
 </div>
-<audio id="track" src="music/track.mp3" preload="none"></audio>
+<audio id="track" preload="none"></audio>
 
 <main>
   <!-- ============ COVER + LETTER LANDING (one sticky scroll scene) ============ -->
@@ -854,42 +855,102 @@ function markKey(k, mark) {
 wdBuild();
 
 
-/* ================= MUSIC ================= */
+/* ================= MUSIC — a small playlist =================
+   Drop the songs in music/ with these exact names:
+     built-this-way.mp3      Built This Way (slow remix) — Samantha Ronson
+     baat-ban-jaye.mp3       Baat Ban Jaye — Biddu (from Qurbani)
+     cards.mp3               Cards — Doja Cat
+     streets.mp3             Streets — Doja Cat
+     horse-with-no-name.mp3  A Horse With No Name — America
+     hello.mp3               Hello — Clairo & Rejjie Snow
+   Play runs through the list in order; Loop (on by default) keeps it
+   going forever, off means it stops after the last song. */
+const TRACKS = [
+  { src: 'music/built-this-way.mp3',    title: 'Built This Way (slow) · Samantha Ronson' },
+  { src: 'music/baat-ban-jaye.mp3',     title: 'Baat Ban Jaye · Biddu · Qurbani' },
+  { src: 'music/cards.mp3',             title: 'Cards · Doja Cat' },
+  { src: 'music/streets.mp3',           title: 'Streets · Doja Cat' },
+  { src: 'music/horse-with-no-name.mp3', title: 'A Horse With No Name · America' },
+  { src: 'music/hello.mp3',             title: 'Hello · Clairo & Rejjie Snow' },
+];
 const track = document.getElementById('track');
 const mPlay = document.getElementById('mPlay');
 const mLoop = document.getElementById('mLoop');
 const mMute = document.getElementById('mMute');
+const mNow  = document.getElementById('mNow');
 const icPlay = document.getElementById('icPlay');
 const icPause = document.getElementById('icPause');
 const icVol = document.getElementById('icVol');
 const icMute = document.getElementById('icMute');
-let trackBroken = false;
+let trackIdx = 0;
+let trackLoop = true;          // repeat the whole playlist
+let broken = new Set();        // songs whose files are missing
+let playedBroken = false;      // every file missing
+let wantsPlay = false;         // user pressed play and hasn't paused since
 
+function nowLabel() {
+  if (playedBroken) { mNow.textContent = ''; mPlay.title = 'Add the songs to music/ (see README)'; return; }
+  mNow.textContent = TRACKS[trackIdx].title;
+}
 function syncIcons() {
-  icPlay.style.display = track.paused ? '' : 'none';
-  icPause.style.display = track.paused ? 'none' : '';
+  const playing = !track.paused && !playedBroken;
+  icPlay.style.display = playing ? 'none' : '';
+  icPause.style.display = playing ? '' : 'none';
   icVol.style.display = track.muted ? 'none' : '';
   icMute.style.display = track.muted ? '' : 'none';
   mPlay.classList.toggle('on', !track.paused);
-  mLoop.classList.toggle('on', track.loop);
+  mLoop.classList.toggle('on', trackLoop);
   mMute.classList.toggle('on', track.muted);
 }
-mPlay.addEventListener('click', async () => {
-  if (trackBroken) { mPlay.title = 'Add your song at music/track.mp3'; return; }
+function loadTrack(i) {
+  trackIdx = (i + TRACKS.length) % TRACKS.length;
+  if (broken.has(trackIdx)) { nextTrack(1); return; }
+  if (broken.size >= TRACKS.length) { playedBroken = true; nowLabel(); return; }
+  track.src = TRACKS[trackIdx].src;
+  nowLabel();
+}
+function nextTrack(dir) {
+  if (broken.size >= TRACKS.length) { playedBroken = true; syncIcons(); nowLabel(); return; }
+  loadTrack(trackIdx + dir);
+}
+async function playCurrent() {
+  wantsPlay = true;
   try {
-    if (track.paused) await track.play();
-    else track.pause();
+    await track.play();
   } catch (err) {
-    trackBroken = true;
-    mPlay.title = 'Add your song at music/track.mp3';
+    // file missing or undecodable — skip to the next song
+    broken.add(trackIdx);
+    if (broken.size >= TRACKS.length) { playedBroken = true; syncIcons(); nowLabel(); return; }
+    nextTrack(1);
+    try { await track.play(); } catch (e2) { /* give up quietly */ }
   }
+  syncIcons();
+}
+mPlay.addEventListener('click', () => {
+  if (playedBroken) return;
+  if (track.paused) playCurrent();
+  else { wantsPlay = false; track.pause(); }
   syncIcons();
 });
 track.addEventListener('play', syncIcons);
 track.addEventListener('pause', syncIcons);
-mLoop.addEventListener('click', () => { track.loop = !track.loop; syncIcons(); });
+track.addEventListener('ended', () => {
+  if (trackLoop || trackIdx < TRACKS.length - 1) nextTrack(1);
+  if (!track.paused || track.src) playCurrent();
+});
+mLoop.addEventListener('click', () => { trackLoop = !trackLoop; syncIcons(); });
 mMute.addEventListener('click', () => { track.muted = !track.muted; syncIcons(); });
-track.addEventListener('error', () => { trackBroken = true; mPlay.title = 'Add your song at music/track.mp3'; });
+track.addEventListener('error', () => {
+  if (!track.src) return;
+  broken.add(trackIdx);
+  syncIcons();
+  if (broken.size >= TRACKS.length) { playedBroken = true; nowLabel(); return; }
+  nextTrack(1);
+  if (wantsPlay) playCurrent();
+  else nowLabel();
+});
+mNow.textContent = '';
+
 </script>
 </body>
 </html>

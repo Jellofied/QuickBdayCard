@@ -170,6 +170,19 @@ h1, h2, h3, .editorial { font-family: var(--editorial); font-weight: 400; }
 .music button.on { background: rgba(248, 243, 234, .92); color: var(--red-deep); border-color: transparent; }
 .music button[disabled] { opacity: .4; cursor: default; }
 .music svg { width: 18px; height: 18px; }
+.music-now {
+  align-self: center;
+  max-width: 150px;
+  font-family: var(--body);
+  font-size: .56rem;
+  letter-spacing: .02em;
+  line-height: 1.25;
+  color: rgba(248, 243, 234, .8);
+  text-shadow: 0 1px 4px rgba(20, 3, 4, .45);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 /* ---------- footer ---------- */
 .footer {
