@@ -32,6 +32,7 @@ postcard letter and note text, photo captions, crossword clues, the Wordle word
 list (`WD_WORDS`), and the crossword entries (`CW_WORDS`).
 Photos live in `assets/` — replace `photo-us-*.jpg` and `photo-her-*.jpg`.
 Your song goes at `music/track.mp3`.
+Paperclip photo in `assets/paperclip.png`: [Büroklammer by Mot2, Wikimedia Commons, CC BY-SA 3.0](https://commons.wikimedia.org/wiki/File:Bueroklammer-rund-trans.png).
 
 ## Fonts
 

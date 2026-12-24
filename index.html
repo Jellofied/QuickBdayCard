@@ -38,7 +38,7 @@
   /* envelope shell (back, flap, pocket, seal) — NO transform while closed
      so its children share the stage stacking with the letter */
   .envelope-shell {
-    transition: translate 1.35s cubic-bezier(.6, 0, .8, .4) 1.75s;
+    transition: translate 1s cubic-bezier(.6, 0, .8, .4) 1.15s, opacity .6s ease 1.15s;
   }
   /* tilt lives on the parts, not the shell — a transform on the shell would
      trap its children in one stacking context and hide them behind the letter */
@@ -267,45 +267,44 @@
     pointer-events: none;
   }
   .fanned ~ .scroll-cue, .unlocked .scroll-cue { opacity: 1; translate: -50% 0; }
-  .unlocked .scroll-cue { transition-delay: 2.7s; }
+  .unlocked .scroll-cue { transition-delay: 2s; }
 
-  /* ---------- OPENING CHOREOGRAPHY ----------
-     1. seal fades            0s   → .3s
-     2. flap swings open      .1s  → 1.0s  (real hinge rotateX)
-     3. letter slides out     .95s → 2.45s (one slow ease, no overshoot)
-     4. envelope drops away   1.9s → 3.3s  (letter stays, envelope exits down)
-     5. scroll cue fades in   2.8s                */
+  /* ---------- OPENING CHOREOGRAPHY (verified envelope pattern) ----------
+     0.0s  seal + label fade
+     0.1s  flap swings fully open (0.9s ease-out)
+     0.5s  letter rises in ONE smooth motion to -55% (0.8s ease-in-out)
+     1.2s  envelope fades + settles back (0.6s) — letter already clear
+     1.3s  letter content fades in
+     2.0s  scroll cue fades in                                       */
   .unlocked .sticky-stage::before { animation: none; opacity: 0; }
   .unlocked .seal { opacity: 0; scale: .55; pointer-events: none; transition: opacity .3s ease, scale .3s ease; }
   .unlocked .flap { transform: rotateX(-180deg); z-index: 1; transition: transform .9s cubic-bezier(.45, 0, .25, 1) .1s; }
   .unlocked .letter {
     z-index: 6;
-    animation: letter-out 1.5s cubic-bezier(.25, .6, .3, 1) .95s forwards;
+    animation: letter-out .8s cubic-bezier(.45, 0, .3, 1) .5s forwards;
   }
-  .unlocked .envelope-shell { translate: 0 130vh; }
+  .unlocked .envelope-shell {
+    translate: 0 130vh;
+    opacity: 0;
+    transition: translate 1s cubic-bezier(.6, 0, .8, .4) 1.15s, opacity .6s ease 1.15s;
+  }
   @keyframes letter-out {
-    from { translate: 0 0;    scale: 1; }
-    to   { translate: 0 -36%; scale: .96; }
+    from { translate: 0 0; }
+    to   { translate: 0 -55%; }
   }
 
-  /* scatter: phone-first offsets, richer on wider screens */
-  .fanned .p1 { translate: -115% -70%; }
-  .fanned .p2 { translate:   55% -78%; }
-  .fanned .p3 { translate: -122%  50%; }
-  .fanned .p4 { translate:   60%  56%; }
-  .fanned .cut1 { translate: -50% -142%; }
-  .fanned .cut2 { translate:  56%  -32%; }
-  .fanned .cut3 { translate: -102% -4%; }
-  .fanned .cut4 { translate:  10% 150%; }
+  /* scatter: phone-first offsets, richer on wider screens.
+     Computed so no polaroid overlaps the letter's resting box (it sits at
+     translate -55%, centered): top pair fully above, bottom pair fully below. */
+  .fanned .p1 { translate: -120% -285%; }
+  .fanned .p2 { translate:  120% -285%; }
+  .fanned .p3 { translate: -120%  48%; }
+  .fanned .p4 { translate:  120%  48%; }
   @media (min-width: 640px) {
-    .fanned .p1 { translate: -168% -86%; }
-    .fanned .p2 { translate:   70% -92%; }
-    .fanned .p3 { translate: -174%  60%; }
-    .fanned .p4 { translate:   78%  64%; }
-    .fanned .cut1 { translate: -50% -175%; }
-    .fanned .cut2 { translate:  92%  -38%; }
-    .fanned .cut3 { translate: -128%  -8%; }
-    .fanned .cut4 { translate:  12% 190%; }
+    .fanned .p1 { translate: -140% -330%; }
+    .fanned .p2 { translate:  140% -330%; }
+    .fanned .p3 { translate: -140%  55%; }
+    .fanned .p4 { translate:  140%  55%; }
   }
 
   /* ================= US STRIP (reference layout) ================= */
@@ -603,10 +602,7 @@
       <div class="wd-keyboard" id="wdKeys"></div>
       <div class="win-note" id="wdNote"></div>
     </section>
-
-    <div class="pager"><a class="btn" href="#top" id="backTop">Back to the top ↑</a></div>
-  </section>
-</main>
+  </main>
 
 <footer class="footer" id="top">
   <div class="label">happy birthday</div>
@@ -797,13 +793,6 @@ function markKey(k, mark) {
 }
 wdBuild();
 
-document.getElementById('backTop').addEventListener('click', (e) => {
-  e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' });
-});
-
-document.getElementById('backTop').addEventListener('click', (e) => {
-  e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' });
-});
 
 /* ================= MUSIC ================= */
 const track = document.getElementById('track');
