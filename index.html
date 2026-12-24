@@ -464,8 +464,8 @@
     <svg id="icPlay" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
     <svg id="icPause" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
   </button>
-  <button id="mLoop" type="button" aria-label="Loop music" title="Loop">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 01-4 4H3"/></svg>
+  <button id="mSkip" type="button" aria-label="Skip to the next song" title="Next song">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5l9 7-9 7V5z"/><path d="M16 5h2.5v14H16z"/></svg>
   </button>
   <button id="mMute" type="button" aria-label="Mute music" title="Mute / unmute">
     <svg id="icVol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg>
@@ -998,7 +998,7 @@ const TRACKS = [
 ];
 const track = document.getElementById('track');
 const mPlay = document.getElementById('mPlay');
-const mLoop = document.getElementById('mLoop');
+const mSkip = document.getElementById('mSkip');
 const mMute = document.getElementById('mMute');
 const mNow  = document.getElementById('mNow');
 const icPlay = document.getElementById('icPlay');
@@ -1006,7 +1006,7 @@ const icPause = document.getElementById('icPause');
 const icVol = document.getElementById('icVol');
 const icMute = document.getElementById('icMute');
 let trackIdx = 0;
-let trackLoop = true;          // repeat the whole playlist
+let trackLoop = true;          // the playlist always loops back to song 1
 let broken = new Set();        // songs whose files are missing
 let playedBroken = false;      // every file missing
 let wantsPlay = false;         // user pressed play and hasn't paused since
@@ -1022,7 +1022,6 @@ function syncIcons() {
   icVol.style.display = track.muted ? 'none' : '';
   icMute.style.display = track.muted ? '' : 'none';
   mPlay.classList.toggle('on', !track.paused);
-  mLoop.classList.toggle('on', trackLoop);
   mMute.classList.toggle('on', track.muted);
 }
 function loadTrack(i) {
@@ -1064,7 +1063,12 @@ track.addEventListener('ended', () => {
   nextTrack(1);
   playCurrent();
 });
-mLoop.addEventListener('click', () => { trackLoop = !trackLoop; syncIcons(); });
+mSkip.addEventListener('click', () => {
+  const wasPlaying = !track.paused && !playedBroken;
+  nextTrack(1);
+  if (wasPlaying) playCurrent();
+  syncIcons();
+});
 mMute.addEventListener('click', () => { track.muted = !track.muted; syncIcons(); });
 mNow.textContent = '';
 
