@@ -335,7 +335,7 @@
     background: var(--cream);
     box-shadow: inset 0 1px 3px rgba(0,0,0,.5);
   }
-  .us .strip { position: relative; display: grid; justify-items: center; margin-top: 20px; }
+  .us .strip { position: relative; display: grid; justify-items: center; margin-top: 44px; }
   .us .strip .polaroid { width: min(48vw, 185px); }
   .us .strip .polaroid:nth-child(1) { rotate: -3.2deg; z-index: 3; }
   .us .strip .polaroid:nth-child(2) { rotate: 2.6deg; z-index: 2; translate: 8px 0; margin-top: -22px; }
@@ -675,7 +675,8 @@ function layoutScatter() {
   const yTop = (lTop - gap) / 2;                       /* centre of the upper band */
   const yBot = lBot + gap + (vh - lBot - gap) / 2;     /* centre of the lower band */
   /* small per-item jitter so the spread never looks mirror-symmetrical;
-     kept well inside the clearance computed above */
+     each item is then clamped so it can never clip the viewport edges,
+     cross the letter band, or collide with its pair */
   const jitter = [[-14, -16], [10, 18], [-10, -18], [14, 16]];
   const set = (el, x, y) => {
     el.style.translate = `calc(-50% + ${Math.round(x - cx)}px) calc(-50% + ${Math.round(y - cy)}px)`;
@@ -683,7 +684,11 @@ function layoutScatter() {
   jitter.forEach(([jx, jy], i) => {
     const baseX = (i === 0 || i === 2) ? cx - dx : cx + dx;
     const baseY = i < 2 ? yTop : yBot;
-    set(scatterItems[i], baseX + jx, baseY + jy);
+    let x = Math.min(Math.max(baseX + jx, edge + w / 2), vw - edge - w / 2);
+    const minTop = i < 2 ? edge + h / 2 : lBot + gap + h / 2;
+    const maxBot = i < 2 ? lTop - gap - h / 2 : vh - edge - h / 2;
+    let y = Math.min(Math.max(baseY + jy, minTop), maxBot);
+    set(scatterItems[i], x, y);
   });
 }
 addEventListener('resize', layoutScatter);

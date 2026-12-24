@@ -89,7 +89,7 @@ h1, h2, h3, .editorial { font-family: var(--editorial); font-weight: 400; }
 .polaroid::before {          /* real gold paperclip photo, clipped over the edge */
   content: "";
   position: absolute;
-  top: 10px; right: 12px;
+  top: -10px; right: 12px;
   width: 30px; height: 40px;
   background: url("assets/paperclip-gold.png") center / contain no-repeat;
   mix-blend-mode: multiply;   /* the clip photo has a white ground — multiply melts it into the paper */
