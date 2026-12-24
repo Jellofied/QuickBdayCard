@@ -643,6 +643,11 @@ function onScroll() {
    rotated bounding box of the letter   ≈ 1.06lw × 1.06lh (3.5° tilt). */
 const scatterItems = Array.from(stage.querySelectorAll('.scatter-item'));
 function layoutScatter() {
+  if (!stage.classList.contains('fanned')) {   /* never pre-position the spread;
+                                                  start state is always under the letter */
+    scatterItems.forEach(el => { el.style.translate = ''; });
+    return;
+  }
   const vw = document.documentElement.clientWidth, vh = innerHeight;
   const gap = 14, sideGap = 14, edge = 10;
 
