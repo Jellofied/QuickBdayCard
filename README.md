@@ -7,22 +7,31 @@ Live at **https://jellofied.github.io/QuickBdayCard/**
 
 One smooth-scrolling page (`index.html`):
 
-1. **Cover** — oxblood red envelope with a centred "CLICK TO OPEN" star seal.
-   Clicking it flips the flap open like a real envelope, slides the letter out
-   from inside, and drops the envelope out of frame.
-2. **The letter** — scroll down and polaroids & cutout facts about her fan out
-   from behind the letter.
-3. **Just us two** — a small personal note with polaroids of the two of them.
-4. **The Aditi Games** — mini crossword, Wordle (answer: ADITI) and Connections,
-   all about her.
+1. **Cover** — deep red envelope with a centred "CLICK TO OPEN" star seal.
+   Clicking it flips the flap open like a real envelope, slides the postcard
+   out from inside, and drops the envelope out of frame.
+2. **The postcard letter** — perforated stamp edges, To/From lines, a photo
+   stamp and a handwritten note; polaroids & cutout facts fan out from behind
+   it as you scroll.
+3. **Just us two** — a small personal note with a hanging ribbon of polaroids
+   and a wax seal.
+4. **The Aditi Games** (NYT-style stacked cards):
+   - **Mini Crossword** — 6x6: CALIB, BURGER, LOCO, JOEL, KNEE, ADITI
+   - **Us-Wordle** — five words in sequence: ADITI, PASTA, NINTH, GOMMA, CUTUS
 5. **Footer** — a little sign-off from Joel.
+
+Music: three controls top-left (play/pause, loop, mute) → `music/track.mp3`.
+
+> Note: BOWLING (7 letters) and YUKI couldn't fit the 6x6 crossword grid —
+> swap words in `CW_WORDS` in `index.html` if you'd like different ones.
 
 ## Editing
 
-Everything to personalize is in `[square brackets]` in `index.html`: the letter
-and note text, photo captions, crossword clues, Connections groups, and the
-Wordle `ANSWER`. Polaroids use emoji placeholders — replace each
-`<div class="photo">🌸</div>` with `<img src="photos/whatever.jpg">`.
+Everything to personalize is in `[square brackets]` in `index.html`: the
+postcard letter and note text, photo captions, crossword clues, the Wordle word
+list (`WD_WORDS`), and the crossword entries (`CW_WORDS`).
+Photos live in `assets/` — replace `photo-us-*.jpg` and `photo-her-*.jpg`.
+Your song goes at `music/track.mp3`.
 
 ## Fonts
 
